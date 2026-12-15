@@ -147,7 +147,7 @@ for uv, `-m 1` for pinact, `cooldown.toml` for cargo - which has no cooldown of 
 
 `Cargo.toml` keeps its floors and the lock is what moves: `cargo update` never rewrites a manifest.
 `cargo upgrade` would move the floor too, and it picks by version rather than by publish date - it
-dodges the cooldown, so it is not in the lane. bun is the other way round: `bun update` moves the
+dodges the cooldown, so it is not the bump. bun is the other way round: `bun update` moves the
 floors inside the range the manifest already declares, and `--latest` - which rewrites the range -
 is the one left by hand. cargo-cooldown has no dry run, so `rust`'s preview is plain `cargo update
 --dry-run`: it may list a release the cooldown would hold.
@@ -179,7 +179,7 @@ message during a rebase** — a rebase replays messages it did not author.
 
 ### From `commit-msg-lint`
 
-The grader's releases stay up: a repo pinned to one keeps working until it moves. To move:
+commit-msg-lint's releases stay up: a repo pinned to one keeps working until it moves. To move:
 
 - `base.toml`: the `github:fabbrito/repokit` pin out, `npm:@commitlint/cli` in, then `make deps`.
 - `.config/lefthook/base.yml` and `.config/commitlint.config.mjs` copied fresh from `base`.
@@ -208,7 +208,7 @@ make fmt        # the same lanes, writing
 This repo is its own first consumer, without copies: `lefthook.yml` extends `templates/`, the
 Makefile includes `templates/base/make.mk`, `.config/` holds symlinks into `templates/`, and
 `.config/commitlint.config.mjs` imports `base`'s and sets this repo's policy. Its docs formatter is
-the `dprint` template. `scripts/{release,notes,publish}.sh` cut the old grader's releases and wait
+the `dprint` template. `scripts/{release,notes,publish}.sh` cut commit-msg-lint's releases and wait
 to become templates.
 
 Tests are [bats](https://bats-core.readthedocs.io), with bats-support and bats-assert:
