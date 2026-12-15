@@ -1,8 +1,11 @@
-<!-- Title is the merge commit subject: type(scope): subject — lowercase, no trailing period, <= 72
-chars. The types and scopes are the gate's, in .config/commitlint.config.mjs.
+<!-- Title becomes the merge commit's body: type(scope): subject — lowercase, no trailing period,
+<= 72 chars. The types and scopes are the gate's, in .config/commitlint.config.mjs.
 
 Write terse throughout — sacrifice grammar for concision, and cut every word the diff already
-says. A section with nothing to add is deleted, not filled. -->
+says. A section with nothing to add is deleted, not filled.
+
+Name only what lives in git. A session link, review round, chat, or local or `.tmp/` file is
+leakage into permanent shared history, and its reader cannot open it. -->
 
 ## What
 
@@ -17,6 +20,5 @@ says. A section with nothing to add is deleted, not filled. -->
 <!--
 Only what the diff cannot say: a gotcha found, something deliberately not done.
 
-Trailers go last, in the commit. AI co-authorship names the model. Never a session link — not in a
-commit, not here. Session links are leakage into permanent shared history.
+Trailers go last, in the commit. AI co-authorship names the model.
 -->
