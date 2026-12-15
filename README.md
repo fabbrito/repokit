@@ -29,7 +29,7 @@ where its header says:
 | `rust`    | cargo-cooldown           | cargo fmt, cargo check                          | `Cargo.lock`, cooled                | `cooldown.toml`; Rust itself by `rust-toolchain.toml`                                                                                  |
 | `ts`      | — (bun is the machine's) | oxfmt, oxlint, typecheck                        | `bun.lock` + `package.json`, cooled | tools pinned by `bun.lock`; a starter `bunfig.toml`                                                                                    |
 | `python`  | — (uv is the machine's)  | ruff format, ruff check, ty                     | `uv.lock`, cooled                   | tools pinned by `uv.lock`; the day in `pyproject.toml`                                                                                 |
-| `actions` | actionlint, pinact       | actionlint, pinact                              | action shas, cooled                 | workflows linted, never run                                                                                                            |
+| `actions` | actionlint, pinact       | actionlint, pinact                              | action shas, cooled                 | workflows linted, never run; `CODEOWNERS`, a ruleset and `REPOSITORY.md`: a public repo's GitHub settings                              |
 
 ```
 templates/<t>/mise.toml     → .config/mise/conf.d/<t>.toml
@@ -41,6 +41,9 @@ templates/base/upgrade-hints.sh → .config/upgrade-hints.sh
 templates/base/commitlint.config.mjs → .config/commitlint.config.mjs
 templates/rust/cooldown.toml → cooldown.toml     (the repo root)
 templates/ts/bunfig.toml → bunfig.toml         (the repo root)
+templates/actions/CODEOWNERS → .github/CODEOWNERS
+templates/actions/rulesets/main.json → .github/rulesets/main.json
+templates/actions/REPOSITORY.md → docs/REPOSITORY.md
 ```
 
 Then:
@@ -179,9 +182,10 @@ message during a rebase** — a rebase replays messages it did not author.
 
 ## Not here
 
-No secret scanning, no CI workflows (`actions` lints them, never runs one), no staleness sweep:
-nothing notices a copied template drifting from upstream. A guard the templates cannot express — a
-vault check, a secret scan — is a local job calling a script.
+No local secret scan (`REPOSITORY.md` turns on GitHub's), no CI workflow (`actions` lints them and
+its ruleset gates on a job named `check`, the repo's own to write), no staleness sweep: nothing
+notices a copied template drifting from upstream. A guard the templates cannot express — a vault
+check, a secret scan — is a local job calling a script.
 
 ## Hacking
 
