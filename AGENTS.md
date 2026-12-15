@@ -67,6 +67,8 @@ goes through the rule it ships.
 - `type(scope): subject`, scope from `.config/commitlint.config.mjs`. The hook owns the shape — do
   not restate it here.
 - AI co-authored: `Co-Authored-By:` naming the model. Never a session link.
+- Commits, PRs, comments and docs name only what lives in this repo. No consumer repo, path on disk
+  or outside commit: say what changed and why, not where the idea came from.
 
 ## Scope
 
