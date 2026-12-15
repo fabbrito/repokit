@@ -1,3 +1,14 @@
 # repokit's own tools. The templates' pins arrive through .config/mise/conf.d/,
-# symlinks into templates/ - this repo runs the bytes it ships.
-# A pin here wins over a template's; none needed today.
+# symlinks into templates/ - this repo runs the bytes it ships. A pin here wins
+# over a template's.
+[settings]
+# npm's layout, not aube's: each package lands in lib/node_modules/<name>, the
+# shape BATS_LIB_PATH reads.
+npm.package_manager = "npm"
+
+[tools]
+# The test runner and its upstream helpers, this repo's own: no template runs
+# them.
+bats = "1.14.0"
+"npm:bats-support" = "0.3.0"
+"npm:bats-assert" = "2.2.4"

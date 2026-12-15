@@ -200,7 +200,7 @@ vault check, a secret scan — is a local job calling a script.
 make            # the targets
 make deps       # pinned tools; again after a bump
 make hooks      # once per clone
-make test       # the fixture harness
+make test       # the bats suite
 make check      # every lane over the whole tree, read only
 make fmt        # the same lanes, writing
 ```
@@ -211,8 +211,9 @@ Makefile includes `templates/base/make.mk`, `.config/` holds symlinks into `temp
 the `dprint` template. `scripts/{release,notes,publish}.sh` cut the old grader's releases and wait
 to become templates.
 
-Tests are plain bash: `tests/commit-msg/<name>.msg` next to `<name>.expect` holding the expected
-exit code, graded under `tests/commit-msg/commitlint.config.mjs`, and cases in `tests/run.sh` that
-copy templates into throwaway repos and commit through them.
+Tests are [bats](https://bats-core.readthedocs.io), with bats-support and bats-assert:
+`tests/commit-msg/<name>.msg` next to `<name>.expect` holding the expected exit code, graded under
+`tests/commit-msg/commitlint.config.mjs`, and `tests/<template>.bats` copying templates into
+throwaway repos and committing through them.
 
 MIT.

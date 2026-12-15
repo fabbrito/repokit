@@ -52,12 +52,14 @@ goes through the rule it ships.
 ## Tests
 
 - Test our code and our composition, not lefthook's or mise's mechanics.
-- Every `body-bullets` case gets a `.msg` + `.expect` in `tests/commit-msg/`. `base` and `shell` get
-  cases in `tests/run.sh` that copy them into a throwaway repo and commit through it; every template
-  gets the structural split check, and a `make -n check fmt` beside `base`. Their tools' own
-  behaviour is theirs to test.
-- `make test`, never bare `tests/run.sh`: make puts mise's pinned tools on `PATH`.
-- bats only when the harness outgrows itself.
+- bats, with bats-support and bats-assert: what the tool gives first - `run -N`, `assert_output`,
+  `bats_test_function` - before a helper of our own.
+- Every `body-bullets` case gets a `.msg` + `.expect` in `tests/commit-msg/`: one test each.
+  `tests/<template>.bats` copies a template into a throwaway repo and commits through it; every
+  template gets `tests/templates.bats`' structural checks. Their tools' own behaviour is theirs to
+  test.
+- `make test`, never bare `bats`: make puts mise's pinned tools on `PATH` and the helpers on
+  `BATS_LIB_PATH`. `make test ARGS='-f upgrade'` runs a subset.
 
 ## Commits
 

@@ -1,0 +1,151 @@
+#!/usr/bin/env bats
+# shellcheck disable=SC2154 # src and repo are test_helper's, through load
+# templates/base: the message grader, the rc, and make's targets, in a consumer.
+
+load test_helper
+
+setup() {
+	mkconsumer
+}
+
+# base calls commitlint from PATH, with the copied config, on the message.
+@test "base/a bad message is refused by commitlint" {
+	printf 'x\n' >"$repo/a.txt"
+	git -C "$repo" add a.txt
+	run -1 commit 'nope'
+	assert_output --partial '[type-empty]'
+}
+
+@test "base/a good message commits" {
+	printf 'x\n' >"$repo/a.txt"
+	git -C "$repo" add a.txt
+	run -0 commit 'feat(repo): add a'
+}
+
+# `lefthook run` ignores an unknown key; base's validate job does not - and it
+# watches the copied templates, not just lefthook.yml.
+@test "base/a typo in a copied template refuses the commit" {
+	mkconsumer shell
+	printf 'pre-commit:\n  paralel: true\n' >>"$repo/.config/lefthook/shell.yml"
+	git -C "$repo" add .config/lefthook/shell.yml
+	run -1 commit 'feat: tune hooks'
+}
+
+# The generated hook sources the rc before it finds lefthook. No mise must fail
+# the hook, never fall back to whatever else is on PATH.
+@test "base/no mise refuses the commit, saying what to install" {
+	local bin=$BATS_TEST_TMPDIR/bin
+	cp "$src/templates/base/lefthook-rc.sh" "$repo/.config/lefthook-rc.sh"
+	# The hook needs git, sh and lefthook - and nothing named mise.
+	mkdir "$bin"
+	ln -s "$(command -v lefthook)" "$bin/lefthook"
+	printf 'x\n' >"$repo/a.txt"
+	git -C "$repo" add -A
+	run -1 env -C "$repo" PATH="$bin:/usr/bin:/bin" git commit -qm 'feat: a'
+	assert_output --partial 'mise not on PATH'
+}
+
+# With mise on PATH and nothing else, the rc is how the hook finds lefthook and
+# commitlint: a commit that lands is the pins reached through it.
+@test "base/the rc puts the pinned tools on PATH" {
+	local bin=$BATS_TEST_TMPDIR/bin
+	cp "$src/templates/base/lefthook-rc.sh" "$repo/.config/lefthook-rc.sh"
+	mkdir -p "$repo/.config/mise/conf.d" "$bin"
+	cp "$src/templates/base/mise.toml" "$repo/.config/mise/conf.d/base.toml"
+	ln -s "$(command -v mise)" "$bin/mise"
+	printf 'x\n' >"$repo/a.txt"
+	git -C "$repo" add -A
+	run -0 env -C "$repo" MISE_TRUSTED_CONFIG_PATHS="$repo" \
+		PATH="$bin:/usr/bin:/bin" git commit -qm 'feat: a'
+}
+
+# A documented target that is not .PHONY is refused, by make and the hook
+# alike: a dir of its name would make it "up to date". Declared, it passes.
+@test "base/an undeclared target fails make check and the commit" {
+	printf '\nbuild: ## build it\n\t@:\n' >>"$repo/Makefile"
+	mkdir "$repo/build"
+	run -2 mk check
+	assert_output --partial 'not .PHONY: Makefile: build'
+	git -C "$repo" add Makefile
+	run -1 commit 'feat: build'
+}
+
+@test "base/a declared target passes make check" {
+	printf '\nbuild: ## build it\n\t@:\n.PHONY: build\n' >>"$repo/Makefile"
+	mkdir "$repo/build"
+	run -0 mk check
+}
+
+# A repo appends its own deps as another `deps::`: base's tools install first,
+# and `hooks` installs none. -n: the recipes, not a real install.
+@test "base/deps installs the tools, then the repo's" {
+	printf 'deps::\n\techo repo-deps\n' >>"$repo/Makefile"
+	run -0 mk -n deps
+	assert_output --partial $'mise install\necho repo-deps'
+}
+
+@test "base/hooks installs no tools" {
+	run -0 mk -n hooks
+	refute_output --partial 'mise install'
+}
+
+# `bump`'s first prerequisite. Only tracked dirt stops it - an untracked file is
+# in no diff - and split over two lines the guard was a syntax error.
+@test "base/the upgrade guard passes a clean tree and an untracked file" {
+	run -0 mk upgrade-guard
+	printf 'x\n' >"$repo/new"
+	run -0 mk upgrade-guard
+}
+
+@test "base/a staged file stops the upgrade guard, saying what to do" {
+	printf 'x\n' >"$repo/new"
+	git -C "$repo" add new
+	run -2 mk upgrade-guard
+	assert_output --partial 'the tree is dirty; commit first'
+}
+
+@test "base/an unstaged edit stops the upgrade guard" {
+	printf '\n' >>"$repo/Makefile"
+	run -2 mk upgrade-guard
+}
+
+# Preview unless APPLY=1, which alone writes; a typo is refused. Hints run
+# either way, first.
+@test "base/upgrade previews and writes nothing" {
+	run -0 mk -n upgrade
+	assert_output --partial 'mise outdated --bump --no-global'
+	refute_output --partial 'mise upgrade'
+}
+
+@test "base/upgrade APPLY=1 hints first, then bumps" {
+	run -0 mk -n upgrade APPLY=1
+	assert_output --partial $'.config/upgrade-hints.sh\ntest -z'
+	assert_output --partial 'mise upgrade --bump --no-global'
+}
+
+@test "base/upgrade APPLY=yes is refused, saying why" {
+	run -2 mk -n upgrade APPLY=yes
+	assert_output --partial 'APPLY is 1 or unset'
+}
+
+# No pins file, nothing to do; a row off by a tab, or of an unknown kind, stops
+# before any lookup goes wrong.
+@test "base/hints without a pins file say nothing" {
+	cd "$repo" || return
+	run -0 .config/upgrade-hints.sh
+	refute_output
+}
+
+@test "base/hints refuse a short row, counting its fields" {
+	cd "$repo" || return
+	printf '# a comment\ngithub\tx\tf\ts/x//p\n' >.config/upgrade-pins.tsv
+	run -1 .config/upgrade-hints.sh
+	assert_output --partial '4 fields, want 5'
+}
+
+@test "base/hints refuse an unknown kind, naming it" {
+	cd "$repo" || return
+	printf 'gitlab\tx\tf\ts/x//p\to/r\n' >.config/upgrade-pins.tsv
+	run -1 .config/upgrade-hints.sh
+	assert_output --partial "unknown kind 'gitlab'"
+}

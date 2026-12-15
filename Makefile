@@ -25,8 +25,11 @@ help: ## show this help
 	@awk "$$HELP_AWK" $(MAKEFILE_LIST)
 
 ##@ Quality
-test: ## the fixture harness - body-bullets + templates through lefthook
-	tests/run.sh
+# bats_load_library finds the helpers on BATS_LIB_PATH: mise's install of each.
+bats_lib = $(shell mise where npm:bats-support)/lib/node_modules:$(shell mise where npm:bats-assert)/lib/node_modules
+
+test: ## the bats suite - body-bullets + templates through lefthook
+	BATS_LIB_PATH='$(bats_lib)' bats $(ARGS) tests/
 
 # scripts/{release,notes,publish}.sh still cut the grader's releases: they
 # wait to become templates, with no target until then.
