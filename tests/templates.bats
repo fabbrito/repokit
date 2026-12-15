@@ -46,19 +46,19 @@ parses_beside_base() {
 }
 
 # `bump: bump-x` is the wiring, and every bump has a preview beside it,
-# `outdated: outdated-x`: make's database, read like make-phony's.
+# `preview: preview-x`: make's database, read like make-phony's.
 wires_its_bumps() {
 	local line bump prereqs='' previews='' bump_re='^(bump-[a-z0-9-]+):'
 	mkconsumer "$1"
 	while IFS= read -r line; do
 		[[ $line == 'bump: '* ]] && prereqs="$line "
-		[[ $line == 'outdated: '* ]] && previews="$line "
+		[[ $line == 'preview: '* ]] && previews="$line "
 	done < <(mk -pRrq :)
 	while IFS= read -r line; do
 		[[ $line =~ $bump_re ]] || continue
 		bump=${BASH_REMATCH[1]}
 		assert_regex "$prereqs" " $bump "
-		assert_regex "$previews" " ${bump/bump-/outdated-} "
+		assert_regex "$previews" " ${bump/bump-/preview-} "
 	done <"$src/templates/$1/make.mk"
 }
 

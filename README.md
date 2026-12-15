@@ -114,14 +114,14 @@ lefthook, and `make check` still reads the whole tree.
 
 ## Upgrade
 
-`make upgrade` previews: each lane's `outdated-x`, what a bump would move, and nothing written.
+`make upgrade` previews: each template's `preview-x`, what a bump would move, and nothing written.
 `make upgrade APPLY=1` is `bump`, then `fmt` and `check`: nothing is formatted or checked until
 every bump has run, and a bump that breaks the tree is caught before the diff is offered. `bump`'s
 first prerequisite refuses a dirty tree, so the diff is only the bumps. Any other `APPLY` is
 refused.
 
 A bump is one tool's own updater, appended as a prerequisite of `bump` - `bump: bump-dprint` - with
-its preview beside it, `outdated: outdated-dprint`. The order is the order the files are included:
+its preview beside it, `preview: preview-dprint`. The order is the order the files are included:
 base's, then each template's, then the repo's own.
 
 | Template  | bumps                                                |

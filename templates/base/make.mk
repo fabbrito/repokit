@@ -47,15 +47,15 @@ ifneq ($(filter-out 1,$(APPLY)),)
 $(error APPLY is 1 or unset, got '$(APPLY)')
 endif
 
-# A lane appends `bump: bump-x` and `outdated: outdated-x`: include order is
+# A template appends `bump: bump-x` and `preview: preview-x`: include order is
 # run order. Hints never write, so they run either way, first.
-.PHONY: upgrade bump outdated upgrade-guard upgrade-hints bump-mise outdated-mise
+.PHONY: upgrade bump preview upgrade-guard upgrade-hints bump-mise preview-mise
 
-upgrade: upgrade-hints $(if $(APPLY),bump fmt check,outdated) ## preview pin bumps; APPLY=1 bumps, formats and checks
+upgrade: upgrade-hints $(if $(APPLY),bump fmt check,preview) ## preview pin bumps; APPLY=1 bumps, formats and checks
 
 bump: upgrade-guard bump-mise
 
-outdated: outdated-mise
+preview: preview-mise
 
 # --bump: a pin is exact. --no-global: not the global config's. prune is
 # global: every version no tracked config pins goes, not after prune_after's
@@ -64,7 +64,7 @@ bump-mise:
 	mise upgrade --bump --no-global
 	mise prune -y -q
 
-outdated-mise:
+preview-mise:
 	mise outdated --bump --no-global
 
 # Pins no tool bumps - an installer's version, a hand-kept URL - in

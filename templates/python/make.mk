@@ -12,14 +12,14 @@ fmt::
 
 # The lock moves, pyproject.toml's floors stay. The day is pyproject.toml's:
 # [tool.uv] exclude-newer = "1 day" - uv holds a younger release.
-.PHONY: bump-python outdated-python
+.PHONY: bump-python preview-python
 
 bump: bump-python
 
-outdated: outdated-python
+preview: preview-python
 
 bump-python:
 	uv lock --upgrade
 
-outdated-python:
+preview-python:
 	uv lock --upgrade --dry-run

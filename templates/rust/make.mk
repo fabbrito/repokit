@@ -12,16 +12,16 @@ fmt::
 # rewrites a manifest. cargo has no cooldown of its own on stable
 # (-Z min-publish-age is nightly's), so cargo-cooldown applies cooldown.toml's
 # day before the lock keeps the result.
-.PHONY: bump-rust outdated-rust
+.PHONY: bump-rust preview-rust
 
 bump: bump-rust
 
-outdated: outdated-rust
+preview: preview-rust
 
 bump-rust:
 	cargo cooldown update
 
 # cargo-cooldown has no dry run: the preview is plain cargo's, so it may list a
 # release the cooldown would hold.
-outdated-rust:
+preview-rust:
 	cargo update --dry-run
