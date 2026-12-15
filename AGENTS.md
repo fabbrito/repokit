@@ -33,8 +33,8 @@ goes through the rule it ships.
 
 - Every `lefthook.yml` holds git hooks only: `pre-commit` over the staged set, formatters write +
   `stage_fixed`, linters check. The whole tree is the template's `make.mk`: `check::` read only,
-  `fmt::` writes, never stages. A lane goes in both; `case_templates_keep_the_split` refuses a
-  `check`/`fix` lefthook hook.
+  `fmt::` writes, never stages. A lane goes in both; `tests/templates.bats` refuses a `check`/`fix`
+  lefthook hook.
 - A job handed paths carries `file_types: [not symlink]`. A whole-tree formatter checks on commit,
   never writes.
 - Every tool a template runs is pinned in its `mise.toml`, or by the language's own pin
