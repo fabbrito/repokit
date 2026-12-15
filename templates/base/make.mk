@@ -69,6 +69,7 @@ preview-mise:
 
 # Pins no tool bumps - an installer's version, a hand-kept URL - in
 # .config/upgrade-pins.tsv: a changelog to read, never a write.
+upgrade-hints: export GITHUB_TOKEN ?= $(shell gh auth token 2>/dev/null)
 upgrade-hints:
 	.config/upgrade-hints.sh
 

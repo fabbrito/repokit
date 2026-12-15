@@ -30,8 +30,13 @@ hint() {
 	fi
 }
 
+# Unauthenticated, GitHub allows 60 API calls an hour: GITHUB_TOKEN when set,
+# which base.mk takes from gh.
 github_latest() {
-	curl -fsS "https://api.github.com/repos/$1/releases/latest" |
+	local auth=()
+	[[ -n ${GITHUB_TOKEN:-} ]] &&
+		auth=(-H "Authorization: Bearer $GITHUB_TOKEN")
+	curl -fsS "${auth[@]}" "https://api.github.com/repos/$1/releases/latest" |
 		jq -r .tag_name
 }
 
@@ -54,7 +59,9 @@ while IFS= read -r line; do
 	cur=$(sed -nE "$script" "$file")
 	case $kind in
 		github) hint "$label" "$cur" "$(github_latest "$target")" ;;
-		github-nov) hint "$label" "$cur" "$(github_latest "$target" | sed 's/^v//')" ;;
+		github-nov)
+			hint "$label" "$cur" "$(github_latest "$target" | sed 's/^v//')"
+			;;
 		pypi) hint "$label" "$cur" "$(pypi_latest "$target")" ;;
 		*)
 			echo "upgrade-hints: $pins: unknown kind '$kind'" >&2
