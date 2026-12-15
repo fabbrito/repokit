@@ -94,7 +94,7 @@ make_fixture_repo() {
 	fixture_repo=$(mktemp -d -p "$tmproot") || return 1
 	git -C "$fixture_repo" init -q
 	mkdir -p "$fixture_repo/tests"
-	cp -r tests/commit-msg "$fixture_repo/tests/commit-msg"
+	cp -R tests/commit-msg "$fixture_repo/tests/commit-msg"
 }
 
 # grade <name>: the fixture under tests/commit-msg's config. That config
