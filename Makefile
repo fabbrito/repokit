@@ -3,6 +3,7 @@
 # not copied.
 include templates/base/make.mk
 include templates/shell/make.mk
+include templates/dprint/make.mk
 
 # base.mk defines `deps` first; `help` stays the default.
 .DEFAULT_GOAL := help
@@ -26,14 +27,6 @@ help: ## show this help
 ##@ Quality
 test: ## the fixture harness - body-bullets + templates through lefthook
 	tests/run.sh
-
-# Prettier: this repo's docs formatter, not shipped. check/fmt are base.mk's;
-# this appends. The pattern is quoted: prettier expands it, not sh.
-check::
-	prettier --check '**/*.{md,json,yml,yaml}'
-
-fmt::
-	prettier --write '**/*.{md,json,yml,yaml}'
 
 # scripts/{release,notes,publish}.sh still cut the grader's releases: they
 # wait to become templates, with no target until then.

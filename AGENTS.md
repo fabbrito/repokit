@@ -42,8 +42,8 @@ goes through the rule it ships.
 
 ## Shell
 
-- [YSAP style](https://style.ysap.sh), bash 4.4+, `shfmt -i 0 -ci`, `shellcheck -x`,
-  `set -uo pipefail` with explicit checks. No `set -e`.
+- [YSAP style](https://style.ysap.sh), bash 4.4+, `shfmt -i 0 -ci`, `shellcheck -x`, `set -uo
+  pipefail` with explicit checks. No `set -e`.
 - A regex with a bracket class goes in a variable: inline, `[[:space:]]` reads as the closing `]]`
   to more than one parser, `shfmt` included.
 
@@ -59,9 +59,9 @@ goes through the rule it ships.
 
 ## Commits
 
-- Every commit lands green: lefthook's `pre-commit` runs the templates over the staged set.
-  `make check` runs the same tools over the whole tree. Never bare `lefthook run` — `make` or
-  `mise exec --`.
+- Every commit lands green: lefthook's `pre-commit` runs the templates over the staged set. `make
+  check` runs the same tools over the whole tree. Never bare `lefthook run` — `make` or `mise
+  exec --`.
 - `type(scope): subject`, scope from `.config/commitlint.config.mjs`. The hook owns the shape — do
   not restate it here.
 - AI co-authored: `Co-Authored-By:` naming the model. Never a session link.

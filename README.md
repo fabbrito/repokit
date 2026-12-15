@@ -126,8 +126,8 @@ the order is the order the files are included: base's, then each template's, the
 `--bump` because a pin is exact: nothing moves without it. `--local` because the global config's
 tools are not this repo's. A major release is held either way - mise keeps the pin's precision,
 `cargo update` stays inside the requirement - so widening one is a decision made by hand. PATH is
-read per recipe, so `fmt` and `check` run the versions the bump just installed, and
-`make deps check` in one invocation works.
+read per recipe, so `fmt` and `check` run the versions the bump just installed, and `make deps
+check` in one invocation works.
 
 **A day of cooling, one place per tool.** A release younger than a day is held, not taken: `base`'s
 `minimum_release_age` for mise, `install.minimumReleaseAge` in `bunfig.toml` for bun,
@@ -191,9 +191,9 @@ make fmt        # the same lanes, writing
 
 This repo is its own first consumer, without copies: `lefthook.yml` extends `templates/`, the
 Makefile includes `templates/base/make.mk`, `.config/` holds symlinks into `templates/`, and
-`.config/commitlint.config.mjs` imports `base`'s and sets this repo's policy. Prettier is this
-repo's docs formatter and is not shipped. `scripts/{release,notes,publish}.sh` cut the old grader's
-releases and wait to become templates.
+`.config/commitlint.config.mjs` imports `base`'s and sets this repo's policy. Its docs formatter is
+the `dprint` template. `scripts/{release,notes,publish}.sh` cut the old grader's releases and wait
+to become templates.
 
 Tests are plain bash: `tests/commit-msg/<name>.msg` next to `<name>.expect` holding the expected
 exit code, graded under `tests/commit-msg/commitlint.config.mjs`, and cases in `tests/run.sh` that
