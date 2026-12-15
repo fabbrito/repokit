@@ -42,6 +42,7 @@ templates/base/commitlint.config.mjs → .config/commitlint.config.mjs
 templates/rust/cooldown.toml → cooldown.toml     (the repo root)
 templates/ts/bunfig.toml → bunfig.toml         (the repo root)
 templates/actions/check.yml → .github/workflows/check.yml
+templates/actions/actionlint.yaml → .github/actionlint.yaml
 templates/actions/CODEOWNERS → .github/CODEOWNERS
 templates/actions/rulesets/main.json → .github/rulesets/main.json
 templates/actions/REPOSITORY.md → docs/REPOSITORY.md

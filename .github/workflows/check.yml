@@ -20,7 +20,9 @@ concurrency:
 jobs:
   check:
     name: check
-    runs-on: ubuntu-24.04
+    # Arm: free on a public repo, and faster than x64 there. Every pin needs an
+    # arm64 build - mise refuses a tool without one.
+    runs-on: ubuntu-26.04-arm
     timeout-minutes: 15
     permissions:
       contents: read
