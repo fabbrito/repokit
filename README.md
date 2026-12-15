@@ -17,15 +17,16 @@ $ git commit -F msg
 
 ## Use it
 
-Needs mise. Copy `base`, then whichever others the repo needs, each file to where its header says:
+Needs mise, and the runtimes on PATH: node, plus bun for `ts` — the machine's (global mise), a setup
+step in CI. Copy `base`, then whichever others the repo needs, each file to where its header says:
 
-| Template | mise                       | lefthook                                        | `make upgrade`                      | Also                                                                                                               |
-| -------- | -------------------------- | ----------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `base`   | lefthook, node, commitlint | `commitlint`, `lefthook validate`, `make-phony` | mise's pins                         | `commitlint.config.mjs`, `lefthook-rc.sh`, `make-phony.sh`, `make.mk` (`deps`, `hooks`, `check`, `fmt`, `upgrade`) |
-| `shell`  | shfmt, shellcheck          | shfmt, shellcheck                               | —                                   | flags in `.shellcheckrc`                                                                                           |
-| `dprint` | dprint                     | dprint: md, json, toml, yaml                    | the plugins                         | a starter `dprint.json`                                                                                            |
-| `rust`   | cargo-cooldown             | cargo fmt, cargo check                          | `Cargo.lock`, cooled                | `cooldown.toml`; Rust itself by `rust-toolchain.toml`                                                              |
-| `ts`     | bun                        | oxfmt, oxlint, typecheck                        | `bun.lock` + `package.json`, cooled | tools pinned by `bun.lock`; a starter `bunfig.toml`                                                                |
+| Template | mise                     | lefthook                                        | `make upgrade`                      | Also                                                                                                               |
+| -------- | ------------------------ | ----------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `base`   | lefthook, commitlint     | `commitlint`, `lefthook validate`, `make-phony` | mise's pins                         | `commitlint.config.mjs`, `lefthook-rc.sh`, `make-phony.sh`, `make.mk` (`deps`, `hooks`, `check`, `fmt`, `upgrade`) |
+| `shell`  | shfmt, shellcheck        | shfmt, shellcheck                               | —                                   | flags in `.shellcheckrc`                                                                                           |
+| `dprint` | dprint                   | dprint: md, json, toml, yaml                    | the plugins                         | a starter `dprint.json`                                                                                            |
+| `rust`   | cargo-cooldown           | cargo fmt, cargo check                          | `Cargo.lock`, cooled                | `cooldown.toml`; Rust itself by `rust-toolchain.toml`                                                              |
+| `ts`     | — (bun is the machine's) | oxfmt, oxlint, typecheck                        | `bun.lock` + `package.json`, cooled | tools pinned by `bun.lock`; a starter `bunfig.toml`                                                                |
 
 ```
 templates/<t>/mise.toml     → .config/mise/conf.d/<t>.toml
@@ -164,8 +165,7 @@ message during a rebase** — a rebase replays messages it did not author.
 
 The grader's releases stay up: a repo pinned to one keeps working until it moves. To move:
 
-- `base.toml`: the `github:fabbrito/repokit` pin out, `node` and `npm:@commitlint/cli` in, then
-  `make deps`.
+- `base.toml`: the `github:fabbrito/repokit` pin out, `npm:@commitlint/cli` in, then `make deps`.
 - `.config/lefthook/base.yml` and `.config/commitlint.config.mjs` copied fresh from `base`.
 - `commit-msg.conf` into the config's policy: `types` → `type-enum`, `scope_fixed` + `scope_root` →
   `scope-enum` with `dirs()`, `subject_max` → `header-max-length`, `body_cols` →

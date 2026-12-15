@@ -39,6 +39,8 @@ goes through the rule it ships.
   never writes.
 - Every tool a template runs is pinned in its `mise.toml`, or by the language's own pin
   (`rust-toolchain.toml`, `bun.lock`). No fallback to a system copy.
+- Runtimes (node, bun, uv, python, rust) are the machine's, never a template pin: global mise or
+  rustup locally, a setup step in CI.
 
 ## Shell
 
