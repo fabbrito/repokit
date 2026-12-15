@@ -17,8 +17,9 @@ $ git commit -F msg
 
 ## Use it
 
-Needs mise, and the runtimes on PATH: node, plus bun for `ts` — the machine's (global mise), a setup
-step in CI. Copy `base`, then whichever others the repo needs, each file to where its header says:
+Needs mise, and the runtimes on PATH: node, plus bun for `ts` and uv for `python` — the machine's
+(global mise), a setup step in CI. Copy `base`, then whichever others the repo needs, each file to
+where its header says:
 
 | Template | mise                     | lefthook                                        | `make upgrade`                      | Also                                                                                                                                   |
 | -------- | ------------------------ | ----------------------------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -27,6 +28,7 @@ step in CI. Copy `base`, then whichever others the repo needs, each file to wher
 | `dprint` | dprint                   | dprint: md, json, toml, yaml                    | the plugins                         | a starter `dprint.json`                                                                                                                |
 | `rust`   | cargo-cooldown           | cargo fmt, cargo check                          | `Cargo.lock`, cooled                | `cooldown.toml`; Rust itself by `rust-toolchain.toml`                                                                                  |
 | `ts`     | — (bun is the machine's) | oxfmt, oxlint, typecheck                        | `bun.lock` + `package.json`, cooled | tools pinned by `bun.lock`; a starter `bunfig.toml`                                                                                    |
+| `python` | — (uv is the machine's)  | ruff format, ruff check, ty                     | `uv.lock`, cooled                   | tools pinned by `uv.lock`; the day in `pyproject.toml`                                                                                 |
 
 ```
 templates/<t>/mise.toml     → .config/mise/conf.d/<t>.toml
@@ -127,6 +129,7 @@ base's, then each template's, then the repo's own.
 | `dprint` | the plugins in `dprint.json`, `dprint config update` |
 | `rust`   | `Cargo.lock`, through `cargo cooldown update`        |
 | `ts`     | `bun.lock` and `package.json`, `bun update`          |
+| `python` | `uv.lock`, `uv lock --upgrade`                       |
 
 `--bump` because a pin is exact: nothing moves without it. `--no-global` because the global config's
 tools are not this repo's. A major release is held either way - mise keeps the pin's precision,
@@ -136,9 +139,9 @@ check` in one invocation works.
 
 **A day of cooling, one place per tool.** A release younger than a day is held, not taken: `base`'s
 `minimum_release_age` for mise, `install.minimumReleaseAge` in `bunfig.toml` for bun,
-`--minimum-dependency-age P1D` for dprint, `cooldown.toml` for cargo - which has no cooldown of its
-own until `min-publish-age` leaves nightly, so `rust`'s `mise.toml` pins `cargo-cooldown` to apply
-it.
+`--minimum-dependency-age P1D` for dprint, `[tool.uv] exclude-newer = "1 day"` in `pyproject.toml`
+for uv, `cooldown.toml` for cargo - which has no cooldown of its own until `min-publish-age` leaves
+nightly, so `rust`'s `mise.toml` pins `cargo-cooldown` to apply it.
 
 `Cargo.toml` keeps its floors and the lock is what moves: `cargo update` never rewrites a manifest.
 `cargo upgrade` would move the floor too, and it picks by version rather than by publish date - it
