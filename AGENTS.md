@@ -60,7 +60,8 @@ goes through the rule it ships.
   template gets `tests/templates.bats`' structural checks. Their tools' own behaviour is theirs to
   test.
 - `make test`, never bare `bats`: make puts mise's pinned tools on `PATH` and the helpers on
-  `BATS_LIB_PATH`. `make test ARGS='-f upgrade'` runs a subset.
+  `BATS_LIB_PATH`. `make test ARGS='-f upgrade'` runs a subset. GNU parallel, if the machine has it,
+  runs them in parallel: speed only, so no pin.
 
 ## Commits
 

@@ -28,8 +28,12 @@ help: ## show this help
 # bats_load_library finds the helpers on BATS_LIB_PATH: mise's install of each.
 bats_lib = $(shell mise where npm:bats-support)/lib/node_modules:$(shell mise where npm:bats-assert)/lib/node_modules
 
+# GNU parallel, when the machine has one, only runs the tests faster: the same
+# tests pass or fail without it, so it is no pin.
+bats_jobs = $(if $(shell command -v parallel),--jobs $(shell nproc))
+
 test: ## the bats suite - body-bullets + templates through lefthook
-	BATS_LIB_PATH='$(bats_lib)' bats $(ARGS) tests/
+	BATS_LIB_PATH='$(bats_lib)' bats $(bats_jobs) $(ARGS) tests/
 
 # scripts/{release,notes,publish}.sh still cut the grader's releases: they
 # wait to become templates, with no target until then.
