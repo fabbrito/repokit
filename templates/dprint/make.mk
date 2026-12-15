@@ -9,8 +9,8 @@ fmt::
 
 # The plugins move together, so they are one bump. --reload: the registry, not
 # the cache. --minimum-dependency-age: the day mise.toml's minimum_release_age
-# holds to. The first run may move a URL plugin to npm:@dprint/<name>, the same
-# plugin at a newer version.
+# holds to - which only npm plugins carry, so dprint.json ships them, never a
+# URL.
 .PHONY: bump-dprint
 
 bump: bump-dprint
