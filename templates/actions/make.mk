@@ -17,5 +17,6 @@ bump-actions:
 	pinact run -u -m 1
 	actionlint
 
+# --diff exits 1 when an action would move - a finding, not a failure.
 preview-actions:
-	pinact run -u -m 1 --diff
+	pinact run -u -m 1 --diff || [ $$? -eq 1 ]
