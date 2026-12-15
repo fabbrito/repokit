@@ -1,0 +1,14 @@
+# templates/actions: copy to .config/lefthook/actions.yml, list it under
+# `extends:`. Workflows, not CI: actionlint reads them, and shellcheck their
+# `run:`s with it; pinact refuses an action not pinned by sha. Offline: the
+# pin's shape, not its age. The whole tree is make.mk's.
+pre-commit:
+  jobs:
+    - name: actionlint
+      glob: &workflow [".github/workflows/*.{yml,yaml}", ".github/actions/**/*.{yml,yaml}"]
+      file_types: &file [not symlink]
+      run: actionlint {staged_files}
+    - name: pinact
+      glob: *workflow
+      file_types: *file
+      run: pinact run --fix=false --no-api {staged_files}
