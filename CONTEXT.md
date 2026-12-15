@@ -24,8 +24,8 @@ _Avoid_: downstream, client, user
 **Gate**: What stands between a change and a commit: `make check` over the **Whole tree**, the
 pre-commit hook over the **Staged set**. One rule set, two tiers. _Avoid_: CI, test suite
 
-**Lane**: One formatter or linter and the files it reads, run by both tiers of the **Gate**.
-_Avoid_: hook, job (the hook is the engine that runs lanes)
+**Lane**: One formatter or linter and the files it reads, run by both tiers of the **Gate**. A
+**Template** brings one or more. _Avoid_: hook, job (the hook is the engine that runs lanes)
 
 **Staged set**: The files git staged for this commit: all a hook grades. _Avoid_: working changes,
 diff
@@ -41,11 +41,11 @@ tree**, and a writer re-stages only what it was handed. _Avoid_: separation
 
 ## Upgrade
 
-**Pin**: A tool's exact version, held by mise, a plugin list or a lockfile. _Avoid_: version,
-dependency
+**Pin**: A tool's exact version, held by mise, a plugin list, a lockfile or a **Runtime**'s own
+file. A channel such as `stable` is no pin. _Avoid_: version, dependency
 
-**Runtime**: A language toolchain the machine provides - node, bun, uv, Python, Rust - never a
-**Template**'s **Pin**. _Avoid_: system tool, SDK
+**Runtime**: A language toolchain the machine provides - node, bun, uv, Python, Rust. A **Consumer**
+may pin one; a **Template** never does. _Avoid_: system tool, SDK
 
 **Upgrade**: Every **Bump**, then the **Gate** over what moved. Without asking to write, a
 **Preview** of each. _Avoid_: update
@@ -64,6 +64,9 @@ cooldown (a tool's name), quarantine, delay
 _Avoid_: suggestion, alert
 
 ## Commit messages
+
+**Grader**: What judges one commit message against the policy: it passes, or gives a **Rejection**.
+_Avoid_: linter, checker; commit-msg-lint is the retired one, by name
 
 **Rejection**: The hook refusing a message, saying what is wrong and what to write instead. _Avoid_:
 error, lint failure
