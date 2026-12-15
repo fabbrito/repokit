@@ -45,18 +45,21 @@ setup() {
 	assert_output --partial 'mise not on PATH'
 }
 
-# With mise on PATH and nothing else, the rc is how the hook finds lefthook and
-# commitlint: a commit that lands is the pins reached through it.
+# With mise and node on PATH and nothing else, the rc is how the hook finds
+# lefthook and commitlint: a commit that lands is the pins reached through it.
+# node is the machine's runtime, not a pin - global mise locally, CI's setup.
 @test "base/the rc puts the pinned tools on PATH" {
 	local bin=$BATS_TEST_TMPDIR/bin
 	cp "$src/templates/base/lefthook-rc.sh" "$repo/.config/lefthook-rc.sh"
 	mkdir -p "$repo/.config/mise/conf.d" "$bin"
 	cp "$src/templates/base/mise.toml" "$repo/.config/mise/conf.d/base.toml"
 	ln -s "$(command -v mise)" "$bin/mise"
+	local node
+	node=$(command -v node) || fail 'node not on PATH'
 	printf 'x\n' >"$repo/a.txt"
 	git -C "$repo" add -A
 	run -0 env -C "$repo" MISE_TRUSTED_CONFIG_PATHS="$repo" \
-		PATH="$bin:/usr/bin:/bin" git commit -qm 'feat: a'
+		PATH="$bin:${node%/*}:/usr/bin:/bin" git commit -qm 'feat: a'
 }
 
 # A documented target that is not .PHONY is refused, by make and the hook
