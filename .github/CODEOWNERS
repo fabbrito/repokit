@@ -1,0 +1,4 @@
+# Workflows run with the repo token: a change to them is the maintainer's to
+# review. The ruleset gates on `check`, and a PR runs its own copy of it - so
+# for .github/ review is the gate.
+/.github/ @fabbrito

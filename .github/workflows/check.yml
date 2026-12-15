@@ -1,0 +1,52 @@
+# repokit's copy of templates/actions/check.yml, plus `make test`. The gate
+# again, where no clone can skip it (LEFTHOOK=0): the whole tree, and every
+# commit message a PR brings. The ruleset requires this job by name, `check`. No secrets; the
+# token reads the tree and nothing else.
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# None by default: the job names what it needs.
+permissions: {}
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The PR's commits, for commitlint.
+          fetch-depth: 0
+      # Runtimes are the machine's locally, set up here. node first: mise's npm
+      # tools (commitlint) install with it. A repo on bun or uv adds its setup
+      # step here, and its action to REPOSITORY.md's allowlist.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      # The tool pins in .config/mise/conf.d/: CI runs what the hooks run.
+      - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+      - run: make check
+      - run: make test
+      # The hook's rules on each commit the PR brings. The shas go through env,
+      # never into the script: no PR field is ever run as code.
+      - name: commitlint
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: >-
+          commitlint --strict -g .config/commitlint.config.mjs
+          --from "$BASE" --to "$HEAD"

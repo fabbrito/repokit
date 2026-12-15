@@ -4,11 +4,31 @@
 include templates/base/make.mk
 include templates/shell/make.mk
 include templates/dprint/make.mk
+include templates/actions/make.mk
 
 # base.mk defines `deps` first; `help` stays the default.
 .DEFAULT_GOAL := help
 
-.PHONY: help test
+.PHONY: help test bump-template-workflow preview-template-workflow
+
+# The template's starter workflow sits outside .github/workflows/: the actions
+# lanes again over it, and its pins in make upgrade.
+check::
+	actionlint templates/actions/check.yml
+	pinact run --fix=false --no-api templates/actions/check.yml
+	zizmor --offline templates/actions/check.yml
+
+bump-template-workflow preview-template-workflow: export GITHUB_TOKEN ?= $(shell gh auth token 2>/dev/null)
+
+bump: bump-template-workflow
+
+preview: preview-template-workflow
+
+bump-template-workflow:
+	pinact run -u -m 1 templates/actions/check.yml
+
+preview-template-workflow:
+	pinact run -u -m 1 --diff templates/actions/check.yml || [ $$? -eq 1 ]
 
 define HELP_AWK
 BEGIN {

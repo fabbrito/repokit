@@ -21,15 +21,15 @@ Needs mise, and the runtimes on PATH: node, plus bun for `ts` and uv for `python
 (global mise), a setup step in CI. Copy `base`, then whichever others the repo needs, each file to
 where its header says:
 
-| Template  | mise                     | lefthook                                        | `make upgrade`                      | Also                                                                                                                                   |
-| --------- | ------------------------ | ----------------------------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `base`    | lefthook, commitlint     | `commitlint`, `lefthook validate`, `make-phony` | mise's pins                         | `commitlint.config.mjs`, `lefthook-rc.sh`, `make-phony.sh`, `upgrade-hints.sh`, `make.mk` (`deps`, `hooks`, `check`, `fmt`, `upgrade`) |
-| `shell`   | shfmt, shellcheck        | shfmt, shellcheck                               | —                                   | flags in `.shellcheckrc`                                                                                                               |
-| `dprint`  | dprint                   | dprint: md, json, toml, yaml                    | the plugins                         | a starter `dprint.json`                                                                                                                |
-| `rust`    | cargo-cooldown           | cargo fmt, cargo check                          | `Cargo.lock`, cooled                | `cooldown.toml`; Rust itself by `rust-toolchain.toml`                                                                                  |
-| `ts`      | — (bun is the machine's) | oxfmt, oxlint, typecheck                        | `bun.lock` + `package.json`, cooled | tools pinned by `bun.lock`; a starter `bunfig.toml`                                                                                    |
-| `python`  | — (uv is the machine's)  | ruff format, ruff check, ty                     | `uv.lock`, cooled                   | tools pinned by `uv.lock`; the day in `pyproject.toml`                                                                                 |
-| `actions` | actionlint, pinact       | actionlint, pinact                              | action shas, cooled                 | workflows linted, never run; `CODEOWNERS`, a ruleset and `REPOSITORY.md`: a public repo's GitHub settings                              |
+| Template  | mise                       | lefthook                                        | `make upgrade`                      | Also                                                                                                                                   |
+| --------- | -------------------------- | ----------------------------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `base`    | lefthook, commitlint       | `commitlint`, `lefthook validate`, `make-phony` | mise's pins                         | `commitlint.config.mjs`, `lefthook-rc.sh`, `make-phony.sh`, `upgrade-hints.sh`, `make.mk` (`deps`, `hooks`, `check`, `fmt`, `upgrade`) |
+| `shell`   | shfmt, shellcheck          | shfmt, shellcheck                               | —                                   | flags in `.shellcheckrc`                                                                                                               |
+| `dprint`  | dprint                     | dprint: md, json, toml, yaml                    | the plugins                         | a starter `dprint.json`                                                                                                                |
+| `rust`    | cargo-cooldown             | cargo fmt, cargo check                          | `Cargo.lock`, cooled                | `cooldown.toml`; Rust itself by `rust-toolchain.toml`                                                                                  |
+| `ts`      | — (bun is the machine's)   | oxfmt, oxlint, typecheck                        | `bun.lock` + `package.json`, cooled | tools pinned by `bun.lock`; a starter `bunfig.toml`                                                                                    |
+| `python`  | — (uv is the machine's)    | ruff format, ruff check, ty                     | `uv.lock`, cooled                   | tools pinned by `uv.lock`; the day in `pyproject.toml`                                                                                 |
+| `actions` | actionlint, pinact, zizmor | actionlint, pinact, zizmor                      | action shas, cooled                 | a starter `check.yml`; `CODEOWNERS`, a ruleset and `REPOSITORY.md`: a public repo's GitHub settings                                    |
 
 ```
 templates/<t>/mise.toml     → .config/mise/conf.d/<t>.toml
@@ -41,6 +41,7 @@ templates/base/upgrade-hints.sh → .config/upgrade-hints.sh
 templates/base/commitlint.config.mjs → .config/commitlint.config.mjs
 templates/rust/cooldown.toml → cooldown.toml     (the repo root)
 templates/ts/bunfig.toml → bunfig.toml         (the repo root)
+templates/actions/check.yml → .github/workflows/check.yml
 templates/actions/CODEOWNERS → .github/CODEOWNERS
 templates/actions/rulesets/main.json → .github/rulesets/main.json
 templates/actions/REPOSITORY.md → docs/REPOSITORY.md
@@ -182,10 +183,10 @@ message during a rebase** — a rebase replays messages it did not author.
 
 ## Not here
 
-No local secret scan (`REPOSITORY.md` turns on GitHub's), no CI workflow (`actions` lints them and
-its ruleset gates on a job named `check`, the repo's own to write), no staleness sweep: nothing
-notices a copied template drifting from upstream. A guard the templates cannot express — a vault
-check, a secret scan — is a local job calling a script.
+No local secret scan (`REPOSITORY.md` turns on GitHub's), no deploy or release workflow (`actions`
+ships `check` alone), no staleness sweep: nothing notices a copied template drifting from upstream.
+A guard the templates cannot express — a vault check, a secret scan — is a local job calling a
+script.
 
 ## Hacking
 

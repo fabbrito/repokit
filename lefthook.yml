@@ -4,3 +4,14 @@ extends:
   - templates/base/lefthook.yml
   - templates/shell/lefthook.yml
   - templates/dprint/lefthook.yml
+  - templates/actions/lefthook.yml
+
+pre-commit:
+  jobs:
+    # The starter workflow, outside .github/workflows/: actions.yml's lanes.
+    - name: template-workflow
+      glob: ["templates/actions/check.yml"]
+      run: |
+        actionlint {staged_files}
+        pinact run --fix=false --no-api {staged_files}
+        zizmor --offline {staged_files}
