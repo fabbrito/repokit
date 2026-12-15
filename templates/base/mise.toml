@@ -8,9 +8,9 @@
 minimum_release_age = "1d"
 
 [tools]
-lefthook = "2.2.2"
+lefthook = "2.3.3"
 # commitlint and the config-conventional it bundles: no package.json needed.
 # Its node is the machine's (global mise); CI installs one.
-"npm:@commitlint/cli" = "21.2.4"
+"npm:@commitlint/cli" = "21.3.0"
 # upgrade-hints.sh reads the release APIs with it.
 jq = "1.8.2"

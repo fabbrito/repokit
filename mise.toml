@@ -1,5 +1,3 @@
 # repokit's own tools. The templates' pins arrive through .config/mise/conf.d/,
-# symlinks into templates/ - this repo runs the bytes it ships. A pin here
-# wins over a template's.
-[tools]
-lefthook = "2.2.2"
+# symlinks into templates/ - this repo runs the bytes it ships.
+# A pin here wins over a template's; none needed today.
