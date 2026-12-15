@@ -11,9 +11,16 @@ fmt::
 # the cache. --minimum-dependency-age: the day mise.toml's minimum_release_age
 # holds to - which only npm plugins carry, so dprint.json ships them, never a
 # URL.
-.PHONY: bump-dprint
+.PHONY: bump-dprint outdated-dprint
 
 bump: bump-dprint
 
+outdated: outdated-dprint
+
 bump-dprint:
 	dprint config update --yes --reload=plugins --minimum-dependency-age P1D
+
+# The dry run prints the whole new config after the list: the list alone.
+outdated-dprint:
+	@NO_COLOR=1 dprint config update --dry-run --minimum-dependency-age P1D 2>&1 | \
+		sed -n '/^Would update/p'

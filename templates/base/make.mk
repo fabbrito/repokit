@@ -41,18 +41,36 @@ fmt:: ## the same lanes, writing - never stages
 
 ##@ Upgrade
 
-# A bump is a prerequisite of `bump`: include order is run order.
-.PHONY: upgrade bump upgrade-guard bump-mise
+# APPLY=1 is the only way to write; a typo is refused rather than read as yes.
+APPLY ?=
+ifneq ($(filter-out 1,$(APPLY)),)
+$(error APPLY is 1 or unset, got '$(APPLY)')
+endif
 
-upgrade: bump fmt check ## bump every pin and dependency, then format and check
+# A lane appends `bump: bump-x` and `outdated: outdated-x`: include order is
+# run order. Hints never write, so they run either way, first.
+.PHONY: upgrade bump outdated upgrade-guard upgrade-hints bump-mise outdated-mise
+
+upgrade: upgrade-hints $(if $(APPLY),bump fmt check,outdated) ## preview pin bumps; APPLY=1 bumps, formats and checks
 
 bump: upgrade-guard bump-mise
 
-# --bump: a pin is exact. --local: not the global config's. prune is global:
-# every version no tracked config pins goes, not after prune_after's grace.
+outdated: outdated-mise
+
+# --bump: a pin is exact. --no-global: not the global config's. prune is
+# global: every version no tracked config pins goes, not after prune_after's
+# grace.
 bump-mise:
-	mise upgrade --bump --local
+	mise upgrade --bump --no-global
 	mise prune -y -q
+
+outdated-mise:
+	mise outdated --bump --no-global
+
+# Pins no tool bumps - an installer's version, a hand-kept URL - in
+# .config/upgrade-pins.tsv: a changelog to read, never a write.
+upgrade-hints:
+	.config/upgrade-hints.sh
 
 # The diff is the bumps: untracked files are in no diff. One line - a `test ... ||`
 # alone is a syntax error, make giving each line its own shell.

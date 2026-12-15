@@ -11,9 +11,14 @@ fmt::
 
 # The lock moves and package.json's floors with it, inside the declared range:
 # --latest rewrites them, a decision by hand. The day is bunfig.toml's.
-.PHONY: bump-bun
+.PHONY: bump-bun outdated-bun
 
 bump: bump-bun
 
+outdated: outdated-bun
+
 bump-bun:
 	bun update
+
+outdated-bun:
+	bun outdated

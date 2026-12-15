@@ -20,13 +20,13 @@ $ git commit -F msg
 Needs mise, and the runtimes on PATH: node, plus bun for `ts` — the machine's (global mise), a setup
 step in CI. Copy `base`, then whichever others the repo needs, each file to where its header says:
 
-| Template | mise                     | lefthook                                        | `make upgrade`                      | Also                                                                                                               |
-| -------- | ------------------------ | ----------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `base`   | lefthook, commitlint     | `commitlint`, `lefthook validate`, `make-phony` | mise's pins                         | `commitlint.config.mjs`, `lefthook-rc.sh`, `make-phony.sh`, `make.mk` (`deps`, `hooks`, `check`, `fmt`, `upgrade`) |
-| `shell`  | shfmt, shellcheck        | shfmt, shellcheck                               | —                                   | flags in `.shellcheckrc`                                                                                           |
-| `dprint` | dprint                   | dprint: md, json, toml, yaml                    | the plugins                         | a starter `dprint.json`                                                                                            |
-| `rust`   | cargo-cooldown           | cargo fmt, cargo check                          | `Cargo.lock`, cooled                | `cooldown.toml`; Rust itself by `rust-toolchain.toml`                                                              |
-| `ts`     | — (bun is the machine's) | oxfmt, oxlint, typecheck                        | `bun.lock` + `package.json`, cooled | tools pinned by `bun.lock`; a starter `bunfig.toml`                                                                |
+| Template | mise                     | lefthook                                        | `make upgrade`                      | Also                                                                                                                                   |
+| -------- | ------------------------ | ----------------------------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `base`   | lefthook, commitlint     | `commitlint`, `lefthook validate`, `make-phony` | mise's pins                         | `commitlint.config.mjs`, `lefthook-rc.sh`, `make-phony.sh`, `upgrade-hints.sh`, `make.mk` (`deps`, `hooks`, `check`, `fmt`, `upgrade`) |
+| `shell`  | shfmt, shellcheck        | shfmt, shellcheck                               | —                                   | flags in `.shellcheckrc`                                                                                                               |
+| `dprint` | dprint                   | dprint: md, json, toml, yaml                    | the plugins                         | a starter `dprint.json`                                                                                                                |
+| `rust`   | cargo-cooldown           | cargo fmt, cargo check                          | `Cargo.lock`, cooled                | `cooldown.toml`; Rust itself by `rust-toolchain.toml`                                                                                  |
+| `ts`     | — (bun is the machine's) | oxfmt, oxlint, typecheck                        | `bun.lock` + `package.json`, cooled | tools pinned by `bun.lock`; a starter `bunfig.toml`                                                                                    |
 
 ```
 templates/<t>/mise.toml     → .config/mise/conf.d/<t>.toml
@@ -34,6 +34,7 @@ templates/<t>/lefthook.yml  → .config/lefthook/<t>.yml
 templates/<t>/make.mk       → .config/make/<t>.mk
 templates/base/lefthook-rc.sh → .config/lefthook-rc.sh
 templates/base/make-phony.sh → .config/make-phony.sh
+templates/base/upgrade-hints.sh → .config/upgrade-hints.sh
 templates/base/commitlint.config.mjs → .config/commitlint.config.mjs
 templates/rust/cooldown.toml → cooldown.toml     (the repo root)
 templates/ts/bunfig.toml → bunfig.toml         (the repo root)
@@ -110,21 +111,24 @@ lefthook, and `make check` still reads the whole tree.
 
 ## Upgrade
 
-`make upgrade` is `bump`, then `fmt` and `check`: nothing is formatted or checked until every bump
-has run, and a bump that breaks the tree is caught before the diff is offered. `bump`'s first
-prerequisite refuses a dirty tree, so the diff is only the bumps.
+`make upgrade` previews: each lane's `outdated-x`, what a bump would move, and nothing written.
+`make upgrade APPLY=1` is `bump`, then `fmt` and `check`: nothing is formatted or checked until
+every bump has run, and a bump that breaks the tree is caught before the diff is offered. `bump`'s
+first prerequisite refuses a dirty tree, so the diff is only the bumps. Any other `APPLY` is
+refused.
 
-A bump is one tool's own updater, appended as a prerequisite of `bump` - `bump: bump-dprint` - so
-the order is the order the files are included: base's, then each template's, then the repo's own.
+A bump is one tool's own updater, appended as a prerequisite of `bump` - `bump: bump-dprint` - with
+its preview beside it, `outdated: outdated-dprint`. The order is the order the files are included:
+base's, then each template's, then the repo's own.
 
 | Template | bumps                                                |
 | -------- | ---------------------------------------------------- |
-| `base`   | mise's pins, `mise upgrade --bump --local`           |
+| `base`   | mise's pins, `mise upgrade --bump --no-global`       |
 | `dprint` | the plugins in `dprint.json`, `dprint config update` |
 | `rust`   | `Cargo.lock`, through `cargo cooldown update`        |
 | `ts`     | `bun.lock` and `package.json`, `bun update`          |
 
-`--bump` because a pin is exact: nothing moves without it. `--local` because the global config's
+`--bump` because a pin is exact: nothing moves without it. `--no-global` because the global config's
 tools are not this repo's. A major release is held either way - mise keeps the pin's precision,
 `cargo update` stays inside the requirement - so widening one is a decision made by hand. PATH is
 read per recipe, so `fmt` and `check` run the versions the bump just installed, and `make deps
@@ -140,7 +144,14 @@ it.
 `cargo upgrade` would move the floor too, and it picks by version rather than by publish date - it
 dodges the cooldown, so it is not in the lane. bun is the other way round: `bun update` moves the
 floors inside the range the manifest already declares, and `--latest` - which rewrites the range -
-is the one left by hand.
+is the one left by hand. cargo-cooldown has no dry run, so `rust`'s preview is plain `cargo update
+--dry-run`: it may list a release the cooldown would hold.
+
+**Pins no tool bumps.** An installer's version, a hand-kept URL: a row in `.config/upgrade-pins.tsv`
+(kind, label, file, a sed script printing the pin, target; tab-separated), and `make upgrade` prints
+the newest release beside it, either way, first. A hint, never a write: the changelog is read before
+the pin moves. Kinds: `github`, `github-nov` (tag without `v`), `pypi`; a repo needing another adds
+a case to its copy. No file, no hints.
 
 ## Message rules
 

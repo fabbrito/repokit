@@ -176,6 +176,7 @@ mkconsumer() {
 	mkdir -p "$repo/.config/lefthook" "$repo/.config/make"
 	cp "$src/templates/base/commitlint.config.mjs" "$repo/.config/" || return 1
 	cp "$src/templates/base/make-phony.sh" "$repo/.config/" || return 1
+	cp "$src/templates/base/upgrade-hints.sh" "$repo/.config/" || return 1
 	for t in base "$@"; do
 		[[ $t == base && -n $list ]] && continue
 		cp "$src/templates/$t/lefthook.yml" "$repo/.config/lefthook/$t.yml" ||
@@ -326,6 +327,48 @@ case_base_make_upgrade_guard() {
 	want_exit 'base/an unstaged edit stops the guard' 2 $?
 }
 
+# Preview unless APPLY=1, which alone writes; a typo is refused. Hints run
+# either way, first.
+case_base_make_upgrade_previews() {
+	local out
+	mkconsumer || return
+
+	out=$(mk -n upgrade)
+	want_exit 'base/upgrade parses' 0 $?
+	want_in 'base/upgrade previews' 'mise outdated --bump --no-global' "$out"
+	want_not_in 'base/upgrade writes nothing' 'mise upgrade' "$out"
+
+	out=$(mk -n upgrade APPLY=1)
+	want_in 'base/APPLY=1 bumps' 'mise upgrade --bump --no-global' "$out"
+	want_in 'base/APPLY=1 hints first' \
+		$'.config/upgrade-hints.sh\ntest -z' "$out"
+
+	out=$(mk -n upgrade APPLY=yes)
+	want_exit 'base/APPLY=yes is refused' 2 $?
+	want_in 'base/the refusal says why' 'APPLY is 1 or unset' "$out"
+}
+
+# No pins file, nothing to do; a row off by a tab, or of an unknown kind,
+# stops before any lookup goes wrong.
+case_base_upgrade_hints_shape() {
+	local out
+	mkconsumer || return
+
+	out=$(cd "$repo" && .config/upgrade-hints.sh 2>&1)
+	want_exit 'base/hints without a pins file' 0 $?
+	want_not_in 'base/hints without a pins file say nothing' 'by hand' "$out"
+
+	printf '# a comment\ngithub\tx\tf\ts/x//p\n' >"$repo/.config/upgrade-pins.tsv"
+	out=$(cd "$repo" && .config/upgrade-hints.sh 2>&1)
+	want_exit 'base/hints refuse a short row' 1 $?
+	want_in 'base/the refusal counts fields' '4 fields, want 5' "$out"
+
+	printf 'gitlab\tx\tf\ts/x//p\to/r\n' >"$repo/.config/upgrade-pins.tsv"
+	out=$(cd "$repo" && .config/upgrade-hints.sh 2>&1)
+	want_exit 'base/hints refuse an unknown kind' 1 $?
+	want_in 'base/the refusal names the kind' "unknown kind 'gitlab'" "$out"
+}
+
 # shell's policy: a formatter writes on commit and re-stages.
 case_shell_formats_and_restages() {
 	mkconsumer shell || return
@@ -428,7 +471,7 @@ case_shell_check_honours_editorconfig() {
 #   - pre-commit is the only lefthook hook besides commit-msg: the whole tree
 #     is make.mk's, which parses with only base beside it
 case_templates_keep_the_split() {
-	local t json bad out prereqs line bump bump_re='^(bump-[a-z0-9-]+):'
+	local t json bad out prereqs previews line bump bump_re='^(bump-[a-z0-9-]+):'
 	for t in "$src"/templates/*/; do
 		t=${t%/}
 		t=${t##*/}
@@ -464,15 +507,19 @@ case_templates_keep_the_split() {
 		want_exit "templates/$t: make check and fmt parse beside base" 0 $?
 
 		# `bump: bump-x` is the wiring: make's database, read like make-phony's.
-		prereqs=''
+		# Every bump has a preview beside it: `outdated: outdated-x`.
+		prereqs='' previews=''
 		while IFS= read -r line; do
 			[[ $line == 'bump: '* ]] && prereqs="$line "
+			[[ $line == 'outdated: '* ]] && previews="$line "
 		done < <(mk -pRrq :)
 		while IFS= read -r line; do
 			[[ $line =~ $bump_re ]] || continue
 			bump=${BASH_REMATCH[1]}
 			want_in "templates/$t: $bump is a prerequisite of bump" \
 				" $bump " "$prereqs"
+			want_in "templates/$t: ${bump/bump-/outdated-} previews it" \
+				" ${bump/bump-/outdated-} " "$previews"
 		done <"$src/templates/$t/make.mk"
 	done
 }
@@ -499,6 +546,8 @@ cases=(
 	case_base_rc_puts_the_pins_on_path
 	case_base_make_deps_extends
 	case_base_make_upgrade_guard
+	case_base_make_upgrade_previews
+	case_base_upgrade_hints_shape
 	case_base_make_phony
 	case_shell_formats_and_restages
 	case_shell_shellcheck_refuses

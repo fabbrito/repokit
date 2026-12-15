@@ -1,0 +1,1 @@
+../templates/base/upgrade-hints.sh
