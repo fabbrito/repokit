@@ -34,6 +34,3 @@ bats_jobs = $(if $(shell command -v parallel),--jobs $(shell nproc))
 
 test: ## the bats suite - body-bullets + templates through lefthook
 	BATS_LIB_PATH='$(bats_lib)' bats $(bats_jobs) $(ARGS) tests/
-
-# scripts/{release,notes,publish}.sh still cut commit-msg-lint's releases: they
-# wait to become templates, with no target until then.

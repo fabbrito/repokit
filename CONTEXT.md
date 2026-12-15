@@ -66,7 +66,7 @@ _Avoid_: suggestion, alert
 ## Commit messages
 
 **Grader**: What judges one commit message against the policy: it passes, or gives a **Rejection**.
-_Avoid_: linter, checker; commit-msg-lint is the retired one, by name
+_Avoid_: linter, checker
 
 **Rejection**: The hook refusing a message, saying what is wrong and what to write instead. _Avoid_:
 error, lint failure

@@ -177,17 +177,6 @@ rejected, `1` commitlint itself failed (a broken config), `9` the config is miss
 Not graded: anything git wrote (`Merge `, `Revert `, `fixup!`, `squash!`, `amend!`), and **every
 message during a rebase** — a rebase replays messages it did not author.
 
-### From `commit-msg-lint`
-
-commit-msg-lint's releases stay up: a repo pinned to one keeps working until it moves. To move:
-
-- `base.toml`: the `github:fabbrito/repokit` pin out, `npm:@commitlint/cli` in, then `make deps`.
-- `.config/lefthook/base.yml` and `.config/commitlint.config.mjs` copied fresh from `base`.
-- `commit-msg.conf` into the config's policy: `types` → `type-enum`, `scope_fixed` + `scope_root` →
-  `scope-enum` with `dirs()`, `subject_max` → `header-max-length`, `body_cols` →
-  `body-max-line-length`, `bullet_max` → `body-bullets`' option. Then delete it.
-- The trailer allowlist has no successor: trailers are free.
-
 ## Not here
 
 No secret scanning, no CI workflows (`actions` lints them, never runs one), no staleness sweep:
@@ -208,8 +197,7 @@ make fmt        # the same lanes, writing
 This repo is its own first consumer, without copies: `lefthook.yml` extends `templates/`, the
 Makefile includes `templates/base/make.mk`, `.config/` holds symlinks into `templates/`, and
 `.config/commitlint.config.mjs` imports `base`'s and sets this repo's policy. Its docs formatter is
-the `dprint` template. `scripts/{release,notes,publish}.sh` cut commit-msg-lint's releases and wait
-to become templates.
+the `dprint` template.
 
 Tests are [bats](https://bats-core.readthedocs.io), with bats-support and bats-assert:
 `tests/commit-msg/<name>.msg` next to `<name>.expect` holding the expected exit code, graded under

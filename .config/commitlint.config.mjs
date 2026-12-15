@@ -7,6 +7,6 @@ export default {
   rules: {
     ...base.rules,
     'type-enum': [2, 'always', ['feat', 'fix', 'refactor', 'chore', 'style', 'docs', 'build', 'perf', 'test']],
-    'scope-enum': [2, 'always', ['templates', 'tests', 'make', 'docs', 'repo', 'release']],
+    'scope-enum': [2, 'always', ['templates', 'tests', 'make', 'docs', 'repo']],
   },
 };
