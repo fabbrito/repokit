@@ -2,7 +2,8 @@
 
 Templates in `templates/<t>/` that a repo copies. Commit messages are commitlint's, with one local
 rule, `body-bullets`, in `templates/base/commitlint.config.mjs`. The README is the consumer guide —
-this file is how to change the thing.
+this file is how to change the thing. The words are `CONTEXT.md`'s: use them, and add one there when
+a term settles.
 
 **Write terse.** Fewest words that carry the fact: prose, comments, commits, this file.
 
