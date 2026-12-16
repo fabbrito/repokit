@@ -3,7 +3,8 @@
 Templates a repo copies — tool pins, git hooks, make targets. Tools are
 [mise](https://mise.jdx.dev)'s, hooks are [lefthook](https://lefthook.dev)'s, commit messages are
 [commitlint](https://commitlint.js.org)'s. A template is copied, then owned: nothing ties the copy
-back here.
+back here. Re-syncing merges the template's diff into the copy, never copies over it: the copy's own
+additions would go.
 
 The committer is usually an agent, and prose rules in `AGENTS.md` drift while a hook that rejects
 does not. The one rule commitlint lacks, `body-bullets`, says what is wrong **and what to write
