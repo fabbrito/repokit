@@ -152,3 +152,44 @@ setup() {
 	run -1 .config/upgrade-hints.sh
 	assert_output --partial "unknown kind 'gitlab'"
 }
+
+# A gh in front of the real one: it logs each call, then runs the line given.
+stub_gh() {
+	mkdir -p "$BATS_TEST_TMPDIR/bin"
+	printf '#!/bin/bash\necho call >>%q\n%s\n' \
+		"$BATS_TEST_TMPDIR/gh-calls" "$1" >"$BATS_TEST_TMPDIR/bin/gh"
+	chmod +x "$BATS_TEST_TMPDIR/bin/gh"
+	PATH=$BATS_TEST_TMPDIR/bin:$PATH
+	unset GITHUB_TOKEN
+	cat >>"$repo/Makefile" <<-'EOF'
+		use-a use-b: export GITHUB_TOKEN ?= $(gh_token)
+		use-a use-b: ; @echo "$@ [$$GITHUB_TOKEN]"
+	EOF
+}
+
+# Whatever fails gh, the lookups go on without a token, told why once.
+@test "base/a failing gh is asked once, says why, and stops nothing" {
+	stub_gh 'echo "gh: signed out" >&2; exit 1'
+	run -0 mk upgrade-hints use-a use-b
+	assert_line 'gh: signed out'
+	assert_line --partial 'no token from gh'
+	assert_line 'use-a []'
+	assert_line 'use-b []'
+	run -0 cat "$BATS_TEST_TMPDIR/gh-calls"
+	assert_output 'call'
+}
+
+@test "base/gh's token reaches every lookup, gh asked once" {
+	stub_gh 'echo tok'
+	run -0 mk use-a use-b
+	assert_output $'use-a [tok]\nuse-b [tok]'
+	run -0 cat "$BATS_TEST_TMPDIR/gh-calls"
+	assert_output 'call'
+}
+
+@test "base/a GITHUB_TOKEN already set leaves gh alone" {
+	stub_gh 'exit 1'
+	GITHUB_TOKEN=mine run -0 mk use-a
+	assert_output 'use-a [mine]'
+	[[ ! -e $BATS_TEST_TMPDIR/gh-calls ]]
+}

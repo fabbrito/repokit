@@ -18,7 +18,7 @@ check::
 	pinact run --fix=false --no-api templates/actions/check.yml
 	zizmor --offline templates/actions/check.yml
 
-bump-template-workflow preview-template-workflow: export GITHUB_TOKEN ?= $(shell gh auth token 2>/dev/null)
+bump-template-workflow preview-template-workflow: export GITHUB_TOKEN ?= $(gh_token)
 
 bump: bump-template-workflow
 

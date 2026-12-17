@@ -67,9 +67,15 @@ bump-mise:
 preview-mise:
 	mise outdated --bump --no-global
 
+# Unauthenticated, GitHub allows 60 API calls an hour: gh's token, or none when
+# gh fails, its stderr saying why. The first use overwrites the variable: one
+# call, one warning a run.
+gh_token = $(eval gh_token := $$(shell gh auth token || \
+	echo 'no token from gh: going on at 60 GitHub API calls an hour; gh auth login, or set GITHUB_TOKEN' >&2))$(gh_token)
+
 # Pins no tool bumps - an installer's version, a hand-kept URL - in
 # .config/upgrade-pins.tsv: a changelog to read, never a write.
-upgrade-hints: export GITHUB_TOKEN ?= $(shell gh auth token 2>/dev/null)
+upgrade-hints: export GITHUB_TOKEN ?= $(gh_token)
 upgrade-hints:
 	.config/upgrade-hints.sh
 

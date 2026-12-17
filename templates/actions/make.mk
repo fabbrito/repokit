@@ -10,8 +10,8 @@ check::
 # actionlint then reads what moved.
 .PHONY: bump-actions preview-actions
 
-# Unauthenticated, GitHub allows 60 API calls an hour: gh's token if signed in.
-bump-actions preview-actions: export GITHUB_TOKEN ?= $(shell gh auth token 2>/dev/null)
+# base.mk's gh_token: gh's, or none and a warning.
+bump-actions preview-actions: export GITHUB_TOKEN ?= $(gh_token)
 
 bump: bump-actions
 
