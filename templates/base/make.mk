@@ -79,8 +79,8 @@ upgrade-hints: export GITHUB_TOKEN ?= $(gh_token)
 upgrade-hints:
 	.config/upgrade-hints.sh
 
-# The diff is the bumps: untracked files are in no diff. One line - a `test ... ||`
+# The diff is the bumps: untracked files are in no diff. One line - a `[[ ... ]] ||`
 # alone is a syntax error, make giving each line its own shell.
 upgrade-guard:
-	@test -z "$$(git status --porcelain --untracked-files=no)" || \
+	@[[ -z $$(git status --porcelain --untracked-files=no) ]] || \
 		{ echo 'upgrade: the tree is dirty; commit first' >&2; exit 1; }
