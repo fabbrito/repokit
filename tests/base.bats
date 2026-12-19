@@ -122,7 +122,7 @@ setup() {
 
 @test "base/upgrade APPLY=1 hints first, then bumps" {
 	run -0 mk -n upgrade APPLY=1
-	assert_output --partial $'.config/upgrade-hints.sh\ntest -z'
+	assert_output --partial $'.config/upgrade-hints.sh\n[[ -z'
 	assert_output --partial 'mise upgrade --bump --no-global'
 }
 
