@@ -18,6 +18,9 @@ $ git commit -F msg
 
 ## Use it
 
+A whole new repo, `AGENTS.md` and docs included: start an agent in this folder and ask for one; the
+`setup-repo` skill has the order. By hand, the tooling alone:
+
 Needs mise, and the runtimes on PATH: node, plus bun for `ts` and uv for `python` — the machine's
 (global mise), a setup step in CI. Copy `base`, then whichever others the repo needs, each file to
 where its header says:

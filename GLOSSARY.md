@@ -17,6 +17,9 @@ beside. _Avoid_: core, common
 **Consumer**: A repo that copied **Templates**. Its **Copies** are its own; nothing ties them back.
 _Avoid_: downstream, client, user
 
+**Target**: The new repo a setup is working on, a **Consumer** once the **Copies** land. _Avoid_:
+destination, project
+
 **Copy**: One **Template** file inside a **Consumer**, owned there. _Avoid_: fork, instance
 
 ## The gate
