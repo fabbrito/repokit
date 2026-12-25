@@ -4,6 +4,8 @@
 Write terse throughout — sacrifice grammar for concision, and cut every word the diff already
 says. A section with nothing to add is deleted, not filled.
 
+A paragraph or a bullet is one line, however long: GitHub shows a line break here as one.
+
 Start from the problem, not from the code. A name, a code or an example the reader has not met is
 explained where it first appears, or left out.
 

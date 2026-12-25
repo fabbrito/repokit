@@ -1,4 +1,6 @@
-<!-- Terse. Cut every word. Delete any section with nothing to add. -->
+<!-- Terse. Cut every word. Delete any section with nothing to add.
+
+A paragraph or a bullet is one line, however long: GitHub shows a line break here as one. -->
 
 ## What
 
