@@ -1,0 +1,1 @@
+../../templates/shell/style.md

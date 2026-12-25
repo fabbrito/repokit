@@ -206,9 +206,9 @@ make fmt        # the same lanes, writing
 ```
 
 This repo is its own first consumer, without copies: `lefthook.yml` extends `templates/`, the
-Makefile includes `templates/base/make.mk`, `.config/` holds symlinks into `templates/`, and
-`.config/commitlint.config.mjs` imports `base`'s and sets this repo's policy. Its docs formatter is
-the `dprint` template.
+Makefile includes `templates/base/make.mk`, `.config/` and `docs/style/` hold symlinks into
+`templates/`, and `.config/commitlint.config.mjs` imports `base`'s and sets this repo's policy. Its
+docs formatter is the `dprint` template.
 
 Tests are [bats](https://bats-core.readthedocs.io), with bats-support and bats-assert:
 `tests/commit-msg/<name>.msg` next to `<name>.expect` holding the expected exit code, graded under
