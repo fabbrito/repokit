@@ -20,7 +20,7 @@ Goals, in order: **never a false success, then a clear error, then short code.**
 
 ## Working set
 
-- Tabs, ≤80 columns, one blank line at most.
+- Tabs, ≤80 columns with a tab as 4, one blank line at most.
 - `[[ … ]]` for tests; `((…))` / `$((…))` for math; `$(…)` for substitution.
 - `foo() { … }`, `local` on every variable inside.
 - `if foo; then` / `while foo; do` on one line. Semicolons only in control statements.
@@ -29,7 +29,7 @@ Goals, in order: **never a false success, then a clear error, then short code.**
   right of `=`, bare is correct.
 - Plain assignment for constants; `declare` only for associative arrays. No `let`, no `readonly`.
 - `${name}` only where the braces change what expands; they do not replace quotes.
-- Lowercase names; uppercase for constants and exported vars.
+- Lowercase names; uppercase for exported vars.
 - Parameter expansion over forks (`${0##*/}`), builtins over externals: `{1..5}` over `seq`, `for f
   in *` over `ls`, `read` over `awk`. A file is an argument or `<file`, never `cat file |`.
 - Arrays for lists; `while IFS= read -r` for newline data.
@@ -39,6 +39,6 @@ Goals, in order: **never a false success, then a clear error, then short code.**
 
 Every warning is fixed in the code. A `# shellcheck disable=SCxxxx` carries a comment saying why.
 
-- SC2155: split — `local x; x=$(cmd)`.
+- SC2155: split — `local x`, then `x=$(cmd)` on its own line.
 - SC2164: `cd "$dir" || exit`.
 - SC2046: quote it, or `read -ra` into an array.
