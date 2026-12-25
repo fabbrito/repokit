@@ -12,19 +12,24 @@ through. `data/` stands for each folder the target keeps out of git; with none, 
 pre-commit:
   jobs:
     - name: refuse-paths
-      glob: [".env", "**/.env", ".env.*", "**/.env.*", "data/**"]
+      glob: [".env", "**/.env", ".env.*", "**/.env.*"]
       exclude: [".env.example", "**/.env.example"]
-      run: echo 'refusing - credentials or data:' {staged_files} >&2; exit 1
+      run: echo 'refusing - credentials:' {staged_files} >&2; exit 1
+    # Apart: the exclude above would let a `data/.env.example` through.
+    - name: refuse-data
+      glob: ["data/**"]
+      run: echo 'refusing - data:' {staged_files} >&2; exit 1
 ```
 
 ```make
 check::
 	@failed=0; while IFS= read -r -d '' file; do \
 		case $$file in \
+			data/*) \
+				echo "refusing - data: $$file" >&2; failed=1 ;; \
 			.env.example | */.env.example) ;; \
-			.env | */.env | .env.* | */.env.* | data/*) \
-				echo "refusing - credentials or data: $$file" >&2; \
-				failed=1 ;; \
+			.env | */.env | .env.* | */.env.*) \
+				echo "refusing - credentials: $$file" >&2; failed=1 ;; \
 		esac; \
 	done < <(git ls-files -z --cached --others --exclude-standard); \
 	wait $$! || failed=1; \
