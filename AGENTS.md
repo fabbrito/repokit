@@ -79,3 +79,11 @@ in place: every commit here goes through the rule it ships.
 
 Omissions are deliberate and listed under **Not here** in the README. Bring the trigger, not the
 feature.
+
+The goal is templates that work and stay easy to follow, not every finding fixed or every exception
+handled. Before a fix, zoom out: does it happen in practice, what does it cost when it does, is the
+whole better with the fix in it? Leaving a rare case open is an answer: say so in the review. When
+fixes need fixes, look again: the answer may be to remove something.
+
+This decides what is worth writing; the style guides, how. What is written keeps their rules, and a
+guard over secrets or data keeps its care.

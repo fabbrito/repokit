@@ -27,6 +27,7 @@ check::
 				failed=1 ;; \
 		esac; \
 	done < <(git ls-files -z --cached --others --exclude-standard); \
+	wait $$! || failed=1; \
 	exit $$failed
 ```
 

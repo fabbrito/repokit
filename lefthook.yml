@@ -9,9 +9,11 @@ extends:
 pre-commit:
   jobs:
     # The starter workflow, outside .github/workflows/: actions.yml's lanes.
+    # set -e: the job's status is the last command's.
     - name: template-workflow
       glob: ["templates/actions/check.yml"]
       run: |
+        set -e
         actionlint {staged_files}
         pinact run --fix=false --no-api {staged_files}
         zizmor --offline {staged_files}

@@ -19,6 +19,10 @@ Nothing before a real need. Ask before deciding what the request, the code or a 
 not answer, with a recommendation. What is costly to revert - interfaces, data shapes, external
 contracts - is settled before code lands.
 
+Not every finding needs a fix, nor every exception a handler: zoom out, keep what makes the whole
+better, say what is left open. That decides what is worth writing; the style guides, how. A guard
+over secrets or data keeps its care.
+
 ## Style
 
 <With a guide:> `docs/style/<language>.md` binds all code in that language: read it before writing,

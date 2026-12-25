@@ -48,7 +48,8 @@ pypi_latest() {
 echo '==> by hand (hints only)'
 # The shape is checked first: an extra or missing tab shifts every column, and
 # `read` would hand a path to a lookup as a repo.
-while IFS= read -r line; do
+# The last row may lack its newline.
+while IFS= read -r line || [[ -n $line ]]; do
 	[[ -z $line || $line == '#'* ]] && continue
 	tabs=${line//$'\t'/}
 	if ((${#line} - ${#tabs} != 4)); then

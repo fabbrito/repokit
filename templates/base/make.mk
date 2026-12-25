@@ -21,15 +21,17 @@ deps:: ## install the pinned tools
 	mise install
 
 # Hooks do not travel with the tree. mise exec installs lefthook if make deps
-# has not run.
+# has not run. lefthook refuses while core.hooksPath, another hook tool's
+# leftover, is set.
 hooks: ## install lefthook's hooks for this clone
-	@git config --unset core.hooksPath || (($$? == 5)) # 5: it was not set
+	@git config --unset-all core.hooksPath || true
 	mise exec -- lefthook install
 	@echo 'hooks enabled - skip one commit with LEFTHOOK=0'
 
 ##@ Gate
 
-# The whole tree, plain commands, not `lefthook run`. Double-colon: lanes append.
+# The whole tree, plain commands, not `lefthook run`. Double-colon: lanes
+# append.
 .PHONY: check fmt
 
 check:: ## every lane over the whole tree, read only

@@ -45,6 +45,16 @@ setup() {
 	assert_output --partial 'mise not on PATH'
 }
 
+# A mise that fails must not leave the hook on the system's tools.
+@test "base/a broken mise config refuses the commit" {
+	cp "$src/templates/base/lefthook-rc.sh" "$repo/.config/lefthook-rc.sh"
+	mkdir -p "$repo/.config/mise/conf.d"
+	echo '[tools' >"$repo/.config/mise/conf.d/base.toml"
+	printf 'x\n' >"$repo/a.txt"
+	git -C "$repo" add a.txt
+	run -1 commit 'feat: a'
+}
+
 # With mise and node on PATH and nothing else, the rc is how the hook finds
 # lefthook and commitlint: a commit that lands is the pins reached through it.
 # node is the machine's runtime, not a pin - global mise locally, CI's setup.
@@ -151,6 +161,22 @@ setup() {
 	printf 'gitlab\tx\tf\ts/x//p\to/r\n' >.config/upgrade-pins.tsv
 	run -1 .config/upgrade-hints.sh
 	assert_output --partial "unknown kind 'gitlab'"
+}
+
+@test "base/hints read a last row without its newline" {
+	cd "$repo" || return
+	printf 'gitlab\tx\tf\ts/x//p\to/r' >.config/upgrade-pins.tsv
+	run -1 .config/upgrade-hints.sh
+	assert_output --partial "unknown kind 'gitlab'"
+}
+
+# lefthook refuses to install while one is left.
+@test "base/hooks clears a core.hooksPath set twice" {
+	mkdir -p "$repo/.config/mise/conf.d"
+	cp "$src/templates/base/mise.toml" "$repo/.config/mise/conf.d/base.toml"
+	git -C "$repo" config --add core.hooksPath one
+	git -C "$repo" config --add core.hooksPath two
+	run -0 mk hooks
 }
 
 # A git that fails prints nothing, as a clean tree does.
