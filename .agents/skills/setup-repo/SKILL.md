@@ -45,8 +45,8 @@ Copy `base`, then the stack's templates: this repo's README, **Use it**, says wh
 Then the target's own part:
 
 - **Commit scopes**, in `.config/commitlint.config.mjs`: `dirs()` over the roots it has.
-- **Makefile**: a `help` target, as in repokit's own; no template brings one. A target that needs
-  `.env` sources it as [local-lanes.md](local-lanes.md) shows.
+- **Makefile**: a `help` target, as in repokit's own; no template brings one. A make target that
+  needs `.env` sources it as [local-lanes.md](local-lanes.md) shows.
 - **`deps::`**: the stack's own install, `mise exec -- uv sync --locked` say; `--all-packages` when
   a uv workspace's root is no package.
 - **Lanes of its own**, from [local-lanes.md](local-lanes.md): always the one that refuses

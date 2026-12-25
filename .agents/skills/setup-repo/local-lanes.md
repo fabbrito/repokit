@@ -1,7 +1,7 @@
-# Lanes of the target's own
+# The target's own lanes, and `.env`
 
-Each goes in both tiers: `lefthook.yml` for the staged set, the Makefile for the whole tree. A job
-never takes a template's name: the extended one wins.
+Each lane goes in both tiers: `lefthook.yml` for the staged set, the Makefile for the whole tree. A
+job never takes a template's name: the extended one wins.
 
 ## Credentials and data, always
 
@@ -69,13 +69,18 @@ Write the lane in the files a template would fill: `.config/lefthook/<t>.yml` an
 `.config/make/<t>.mk`, and `.config/mise/conf.d/<t>.toml` for a tool to pin. `shell`'s are the
 model. It is the target's: repokit gains a template only when the user asks for one.
 
-## A target that needs `.env`
+## A make target that needs `.env`
 
-No lane, but the Makefile's own too. `.env` is shell, sourced in the recipe: a `$(pass ...)` in it
-runs there, and only that recipe's command sees the values. `set -a` exports them.
+`.env` is shell, sourced in the recipe: a `$(pass ...)` in it runs there, and only that recipe's
+command sees the values. `set -a` exports them.
+
+A lookup in `.env` is written `KEY=$(pass ...) || return 1`, in `.env.example` too: without the
+`return`, one that fails leaves `KEY` empty and the command runs. Never `export KEY=$(...)`:
+`export` succeeds whatever the lookup did.
 
 ```make
-WITH_ENV = test -f .env || { echo 'no .env: cp .env.example .env' >&2; exit 1; }; \
+WITH_ENV = [[ -f .env ]] || \
+	{ echo 'no .env: cp .env.example .env' >&2; exit 1; }; \
 	set -a && . ./.env && set +a &&
 
 .PHONY: serve
@@ -86,5 +91,5 @@ serve: ## the server, with .env set
 One that runs without `.env` too, tests that skip say:
 
 ```make
-MAYBE_ENV = if test -f .env; then set -a && . ./.env && set +a; fi &&
+MAYBE_ENV = if [[ -f .env ]]; then set -a && . ./.env && set +a; fi &&
 ```

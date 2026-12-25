@@ -19,6 +19,11 @@ Nothing before a real need. Ask before deciding what the request, the code or a 
 not answer, with a recommendation. What is costly to revert - interfaces, data shapes, external
 contracts - is settled before code lands.
 
+## Style
+
+<With a guide:> `docs/style/<language>.md` binds all code in that language: read it before writing,
+hold a review to it. A rule a machine can check becomes a lane instead.
+
 ## Knowledge ladder
 
 `code > comments > docs > README`. Write at the lowest rung that holds it. A comment says what the
