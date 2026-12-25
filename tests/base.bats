@@ -153,6 +153,30 @@ setup() {
 	assert_output --partial "unknown kind 'gitlab'"
 }
 
+# An argument is any process's to read: the token goes by stdin, and without
+# one curl is handed no header.
+@test "base/upgrade-hints keeps the token out of curl's arguments" {
+	local bin=$BATS_TEST_TMPDIR/bin
+	mkdir "$bin"
+	cat >"$bin/curl" <<-'EOF'
+		#!/bin/bash
+		echo "args: $*" >&2
+		[[ $* == *'-H @-'* ]] && sed 's/^/stdin: /' >&2
+		echo '{"tag_name": "v2"}'
+	EOF
+	chmod +x "$bin/curl"
+	cd "$repo" || return
+	echo v1 >f
+	printf 'github\tx\tf\tp\to/r\n' >.config/upgrade-pins.tsv
+	GITHUB_TOKEN=tok PATH=$bin:$PATH run -0 .config/upgrade-hints.sh
+	assert_line 'stdin: Authorization: Bearer tok'
+	assert_line --partial 'x: v1 -> v2'
+	refute_line --regexp '^args: .*tok'
+	GITHUB_TOKEN='' PATH=$bin:$PATH run -0 .config/upgrade-hints.sh
+	assert_line --partial 'x: v1 -> v2'
+	refute_output --partial '@-'
+}
+
 # A gh in front of the real one: it logs each call, then runs the line given.
 stub_gh() {
 	mkdir -p "$BATS_TEST_TMPDIR/bin"

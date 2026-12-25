@@ -35,9 +35,10 @@ hint() {
 github_latest() {
 	local auth=()
 	[[ -n ${GITHUB_TOKEN:-} ]] &&
-		auth=(-H "Authorization: Bearer $GITHUB_TOKEN")
-	curl -fsS "${auth[@]}" "https://api.github.com/repos/$1/releases/latest" |
-		jq -r .tag_name
+		auth=(-H @-)
+	# The token by stdin: an argument is any process's to read.
+	curl -fsS "${auth[@]}" "https://api.github.com/repos/$1/releases/latest" \
+		<<<"Authorization: Bearer ${GITHUB_TOKEN:-}" | jq -r .tag_name
 }
 
 pypi_latest() {
