@@ -23,7 +23,7 @@ deps:: ## install the pinned tools
 # Hooks do not travel with the tree. mise exec installs lefthook if make deps
 # has not run.
 hooks: ## install lefthook's hooks for this clone
-	@git config --unset core.hooksPath || true
+	@git config --unset core.hooksPath || (($$? == 5)) # 5: it was not set
 	mise exec -- lefthook install
 	@echo 'hooks enabled - skip one commit with LEFTHOOK=0'
 
@@ -79,8 +79,10 @@ upgrade-hints: export GITHUB_TOKEN ?= $(gh_token)
 upgrade-hints:
 	.config/upgrade-hints.sh
 
-# The diff is the bumps: untracked files are in no diff. One line - a `[[ ... ]] ||`
-# alone is a syntax error, make giving each line its own shell.
+# The diff is the bumps: untracked files are in no diff. A git that fails prints
+# nothing, as a clean tree does: its status is checked first. One shell - make
+# gives each line its own.
 upgrade-guard:
-	@[[ -z $$(git status --porcelain --untracked-files=no) ]] || \
+	@changes=$$(git status --porcelain --untracked-files=no) || exit; \
+		[[ -z $$changes ]] || \
 		{ echo 'upgrade: the tree is dirty; commit first' >&2; exit 1; }

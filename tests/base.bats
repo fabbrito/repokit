@@ -122,7 +122,7 @@ setup() {
 
 @test "base/upgrade APPLY=1 hints first, then bumps" {
 	run -0 mk -n upgrade APPLY=1
-	assert_output --partial $'.config/upgrade-hints.sh\n[[ -z'
+	assert_output --partial $'.config/upgrade-hints.sh\nchanges=$(git status'
 	assert_output --partial 'mise upgrade --bump --no-global'
 }
 
@@ -151,6 +151,12 @@ setup() {
 	printf 'gitlab\tx\tf\ts/x//p\to/r\n' >.config/upgrade-pins.tsv
 	run -1 .config/upgrade-hints.sh
 	assert_output --partial "unknown kind 'gitlab'"
+}
+
+# A git that fails prints nothing, as a clean tree does.
+@test "base/upgrade-guard refuses when git status fails" {
+	GIT_DIR=$BATS_TEST_TMPDIR/none run -2 mk upgrade-guard
+	assert_output --partial 'not a git repository'
 }
 
 # An argument is any process's to read: the token goes by stdin, and without
