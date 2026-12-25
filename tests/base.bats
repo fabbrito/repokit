@@ -159,7 +159,8 @@ setup() {
 	local bin=$BATS_TEST_TMPDIR/bin
 	mkdir "$bin"
 	cat >"$bin/curl" <<-'EOF'
-		#!/bin/bash
+		#!/usr/bin/env bash
+		set -uo pipefail
 		echo "args: $*" >&2
 		[[ $* == *'-H @-'* ]] && sed 's/^/stdin: /' >&2
 		echo '{"tag_name": "v2"}'
@@ -180,7 +181,7 @@ setup() {
 # A gh in front of the real one: it logs each call, then runs the line given.
 stub_gh() {
 	mkdir -p "$BATS_TEST_TMPDIR/bin"
-	printf '#!/bin/bash\necho call >>%q\n%s\n' \
+	printf '#!/usr/bin/env bash\nset -uo pipefail\necho call >>%q\n%s\n' \
 		"$BATS_TEST_TMPDIR/gh-calls" "$1" >"$BATS_TEST_TMPDIR/bin/gh"
 	chmod +x "$BATS_TEST_TMPDIR/bin/gh"
 	PATH=$BATS_TEST_TMPDIR/bin:$PATH
