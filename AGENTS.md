@@ -19,9 +19,9 @@ Built-in commitlint rules first. A local rule only for what none can express —
 body.
 
 This repo is its own first consumer, without copies: `lefthook.yml` extends `templates/`, the
-Makefile includes `templates/base/make.mk`, `.config/` is symlinks into `templates/`. Never replace
-a symlink with a copy. `.config/commitlint.config.mjs` imports `base`'s in place: every commit here
-goes through the rule it ships.
+Makefile includes `templates/base/make.mk`, `.config/` and `docs/style/shell.md` are symlinks into
+`templates/`. Never replace a symlink with a copy. `.config/commitlint.config.mjs` imports `base`'s
+in place: every commit here goes through the rule it ships.
 
 ## Errors are the product
 
@@ -45,8 +45,9 @@ goes through the rule it ships.
 
 ## Shell
 
-- [YSAP style](https://style.ysap.sh), bash 4.4+, `shfmt -i 0 -ci`, `shellcheck -x`, `set -uo
-  pipefail` with explicit checks. No `set -e`.
+- `docs/style/shell.md` binds every script, test and recipe here: read it before writing shell, hold
+  a review to it. It is the `shell` template's, symlinked: a rule changed there ships.
+- bash 4.4+.
 - A regex with a bracket class goes in a variable: inline, `[[:space:]]` reads as the closing `]]`
   to more than one parser, `shfmt` included.
 

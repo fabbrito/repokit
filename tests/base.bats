@@ -122,7 +122,7 @@ setup() {
 
 @test "base/upgrade APPLY=1 hints first, then bumps" {
 	run -0 mk -n upgrade APPLY=1
-	assert_output --partial $'.config/upgrade-hints.sh\n[[ -z'
+	assert_output --partial $'.config/upgrade-hints.sh\nchanges=$(git status'
 	assert_output --partial 'mise upgrade --bump --no-global'
 }
 
@@ -153,10 +153,41 @@ setup() {
 	assert_output --partial "unknown kind 'gitlab'"
 }
 
+# A git that fails prints nothing, as a clean tree does.
+@test "base/upgrade-guard refuses when git status fails" {
+	GIT_DIR=$BATS_TEST_TMPDIR/none run -2 mk upgrade-guard
+	assert_output --partial 'not a git repository'
+}
+
+# An argument is any process's to read: the token goes by stdin, and without
+# one curl is handed no header.
+@test "base/upgrade-hints keeps the token out of curl's arguments" {
+	local bin=$BATS_TEST_TMPDIR/bin
+	mkdir "$bin"
+	cat >"$bin/curl" <<-'EOF'
+		#!/usr/bin/env bash
+		set -uo pipefail
+		echo "args: $*" >&2
+		[[ $* == *'-H @-'* ]] && sed 's/^/stdin: /' >&2
+		echo '{"tag_name": "v2"}'
+	EOF
+	chmod +x "$bin/curl"
+	cd "$repo" || return
+	echo v1 >f
+	printf 'github\tx\tf\tp\to/r\n' >.config/upgrade-pins.tsv
+	GITHUB_TOKEN=tok PATH=$bin:$PATH run -0 .config/upgrade-hints.sh
+	assert_line 'stdin: Authorization: Bearer tok'
+	assert_line --partial 'x: v1 -> v2'
+	refute_line --regexp '^args: .*tok'
+	GITHUB_TOKEN='' PATH=$bin:$PATH run -0 .config/upgrade-hints.sh
+	assert_line --partial 'x: v1 -> v2'
+	refute_output --partial '@-'
+}
+
 # A gh in front of the real one: it logs each call, then runs the line given.
 stub_gh() {
 	mkdir -p "$BATS_TEST_TMPDIR/bin"
-	printf '#!/bin/bash\necho call >>%q\n%s\n' \
+	printf '#!/usr/bin/env bash\nset -uo pipefail\necho call >>%q\n%s\n' \
 		"$BATS_TEST_TMPDIR/gh-calls" "$1" >"$BATS_TEST_TMPDIR/bin/gh"
 	chmod +x "$BATS_TEST_TMPDIR/bin/gh"
 	PATH=$BATS_TEST_TMPDIR/bin:$PATH

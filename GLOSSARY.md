@@ -17,8 +17,8 @@ beside. _Avoid_: core, common
 **Consumer**: A repo that copied **Templates**. Its **Copies** are its own; nothing ties them back.
 _Avoid_: downstream, client, user
 
-**Target**: The new repo a setup is working on, a **Consumer** once the **Copies** land. _Avoid_:
-destination, project
+**Target**: The new repo a setup is working on, a **Consumer** once the **Copies** land. make's are
+always "make targets" beside it. _Avoid_: destination, project
 
 **Copy**: One **Template** file inside a **Consumer**, owned there. _Avoid_: fork, instance
 
@@ -27,8 +27,9 @@ destination, project
 **Gate**: What stands between a change and a commit: `make check` over the **Whole tree**, the
 pre-commit hook over the **Staged set**. One rule set, two tiers. _Avoid_: CI, test suite
 
-**Lane**: One formatter or linter and the files it reads, run by both tiers of the **Gate**. A
-**Template** brings one or more. _Avoid_: hook, job (the hook is the engine that runs lanes)
+**Lane**: One check and the files it reads - a formatter, a linter, unit tests, a guard against
+credentials - run by both tiers of the **Gate**. A **Template** brings one or more. _Avoid_: hook,
+job (the hook is the engine that runs lanes)
 
 **Staged set**: The files git staged for this commit: all a hook grades. _Avoid_: working changes,
 diff
