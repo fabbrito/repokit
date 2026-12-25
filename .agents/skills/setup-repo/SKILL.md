@@ -45,11 +45,13 @@ Copy `base`, then the stack's templates: this repo's README, **Use it**, says wh
 Then the target's own part:
 
 - **Commit scopes**, in `.config/commitlint.config.mjs`: `dirs()` over the roots it has.
-- **Makefile**: a `help` target, as in repokit's own; no template brings one.
+- **Makefile**: a `help` target, as in repokit's own; no template brings one. A target that needs
+  `.env` sources it as [local-lanes.md](local-lanes.md) shows.
 - **`deps::`**: the stack's own install, `mise exec -- uv sync --locked` say; `--all-packages` when
   a uv workspace's root is no package.
 - **Lanes of its own**, from [local-lanes.md](local-lanes.md): always the one that refuses
-  credentials and data; the others when a stack sits in a subfolder or has no template.
+  credentials and data; the others when there are unit tests, or a stack sits in a subfolder or has
+  no template.
 - **Tests**: `make test` runs every kind. Kinds are named for what they are (unit, integration,
   e2e). Only unit ones may join the gate, in the hook and in `check::` both.
 - **`.gitignore`**: `.tmp/`, `lefthook-local.yml`, `.env` and `.env.*` but `!.env.example`, data,

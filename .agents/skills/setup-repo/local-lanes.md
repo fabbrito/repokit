@@ -30,6 +30,30 @@ check::
 	exit $$failed
 ```
 
+## Unit tests in the gate
+
+Only the kind that is offline and takes seconds. The whole kind, not the staged files: a staged
+module can break an unstaged test. For Python, `unit` a pytest marker:
+
+```yaml
+pre-commit:
+  jobs:
+    - name: test-unit
+      glob: ["**/*.py", "**/pyproject.toml", "**/uv.lock"]
+      file_types: [not symlink]
+      run: uv run --locked pytest -q -m unit
+```
+
+```make
+.PHONY: test-unit
+test-unit: ## unit tests, offline; in the commit gate
+	uv run --locked pytest -q -m unit
+
+check:: test-unit
+```
+
+A file the tests read, `.env.example` say, joins the glob.
+
 ## A stack in a subfolder
 
 The language templates read the repo root. In the copy, for a stack in `<dir>/`:
@@ -44,3 +68,23 @@ The language templates read the repo root. In the copy, for a stack in `<dir>/`:
 Write the lane in the files a template would fill: `.config/lefthook/<t>.yml` and
 `.config/make/<t>.mk`, and `.config/mise/conf.d/<t>.toml` for a tool to pin. `shell`'s are the
 model. It is the target's: repokit gains a template only when the user asks for one.
+
+## A target that needs `.env`
+
+No lane, but the Makefile's own too. `.env` is shell, sourced in the recipe: a `$(pass ...)` in it
+runs there, and only that recipe's command sees the values. `set -a` exports them.
+
+```make
+WITH_ENV = test -f .env || { echo 'no .env: cp .env.example .env' >&2; exit 1; }; \
+	set -a && . ./.env && set +a &&
+
+.PHONY: serve
+serve: ## the server, with .env set
+	@$(WITH_ENV) <command>
+```
+
+One that runs without `.env` too, tests that skip say:
+
+```make
+MAYBE_ENV = if test -f .env; then set -a && . ./.env && set +a; fi &&
+```
