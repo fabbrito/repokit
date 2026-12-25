@@ -28,7 +28,7 @@ where its header says:
 | Template  | mise                       | lefthook                                        | `make upgrade`                      | Also                                                                                                                                   |
 | --------- | -------------------------- | ----------------------------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `base`    | lefthook, commitlint       | `commitlint`, `lefthook validate`, `make-phony` | mise's pins                         | `commitlint.config.mjs`, `lefthook-rc.sh`, `make-phony.sh`, `upgrade-hints.sh`, `make.mk` (`deps`, `hooks`, `check`, `fmt`, `upgrade`) |
-| `shell`   | shfmt, shellcheck          | shfmt, shellcheck                               | —                                   | flags in `.shellcheckrc`                                                                                                               |
+| `shell`   | shfmt, shellcheck          | shfmt, shellcheck                               | —                                   | flags in `.shellcheckrc`; a style guide, `style.md`                                                                                    |
 | `dprint`  | dprint                     | dprint: md, json, toml, yaml                    | the plugins                         | a starter `dprint.json`                                                                                                                |
 | `rust`    | cargo-cooldown             | cargo fmt, cargo check                          | `Cargo.lock`, cooled                | `cooldown.toml`; Rust itself by `rust-toolchain.toml`                                                                                  |
 | `ts`      | — (bun is the machine's)   | oxfmt, oxlint, typecheck                        | `bun.lock` + `package.json`, cooled | tools pinned by `bun.lock`; a starter `bunfig.toml`                                                                                    |
@@ -45,6 +45,7 @@ templates/base/upgrade-hints.sh → .config/upgrade-hints.sh
 templates/base/commitlint.config.mjs → .config/commitlint.config.mjs
 templates/rust/cooldown.toml → cooldown.toml     (the repo root)
 templates/ts/bunfig.toml → bunfig.toml         (the repo root)
+templates/shell/style.md → docs/style/shell.md
 templates/actions/check.yml → .github/workflows/check.yml
 templates/actions/actionlint.yaml → .github/actionlint.yaml
 templates/actions/CODEOWNERS → .github/CODEOWNERS

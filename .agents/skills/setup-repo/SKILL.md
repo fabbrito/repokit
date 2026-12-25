@@ -79,7 +79,8 @@ The rest are proposed when their trigger comes. One the brief already met goes i
 
 - **`GLOSSARY.md`**, at the first term settled.
 - **`docs/DESIGN.md`**, when what it is meant to be, and promises, is settled.
-- **`docs/STYLE.md`**, at the first rule no linter can hold.
+- **`docs/style/<language>.md`**, at the first rule no linter can hold. `shell`'s template brings
+  its own.
 - **`docs/roadmap.md`**, when the order of work is settled.
 - **`docs/decisions.md`**, at the first choice costly to undo that would puzzle a reader: one file,
   in place of an ADR each.
