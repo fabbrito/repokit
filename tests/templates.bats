@@ -62,12 +62,19 @@ wires_its_bumps() {
 	done <"$src/templates/$1/make.mk"
 }
 
+# In a consumer: here make-phony reads no templates/*/make.mk.
+declares_its_phony() {
+	mkconsumer "$1"
+	cd "$repo" || return
+	run -0 .config/make-phony.sh
+}
+
 # One test per template and promise: a failure names both.
 for dir in "$BATS_TEST_DIRNAME"/../templates/*/; do
 	t=${dir%/}
 	t=${t##*/}
 	for check in validates keeps_the_split has_no_whole_tree_hook \
-		parses_beside_base wires_its_bumps; do
+		parses_beside_base wires_its_bumps declares_its_phony; do
 		bats_test_function --description "templates/$t ${check//_/ }" -- \
 			"$check" "$t"
 	done
