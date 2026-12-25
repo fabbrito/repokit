@@ -34,8 +34,7 @@ hint() {
 # which base.mk takes from gh.
 github_latest() {
 	local auth=()
-	[[ -n ${GITHUB_TOKEN:-} ]] &&
-		auth=(-H @-)
+	[[ -n ${GITHUB_TOKEN:-} ]] && auth=(-H @-)
 	# The token by stdin: an argument is any process's to read.
 	curl -fsS "${auth[@]}" "https://api.github.com/repos/$1/releases/latest" \
 		<<<"Authorization: Bearer ${GITHUB_TOKEN:-}" | jq -r .tag_name
