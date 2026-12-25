@@ -28,7 +28,7 @@ bump-template-workflow:
 	pinact run -u -m 1 templates/actions/check.yml
 
 preview-template-workflow:
-	pinact run -u -m 1 --diff templates/actions/check.yml || [ $$? -eq 1 ]
+	pinact run -u -m 1 --diff templates/actions/check.yml || (($$? == 1))
 
 define HELP_AWK
 BEGIN {
