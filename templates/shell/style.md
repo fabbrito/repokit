@@ -14,6 +14,7 @@ Goals, in order: **never a false success, then a clear error, then short code.**
 - A script that runs several checks records each failure and exits nonzero at the end, so one run
   reports them all.
 - A missing tool fails, never skips.
+- `< <(cmd)` hides that `cmd` failed: where an empty read would pass, `wait $! || exit` after it.
 - When a caller captures the output, stdout is the result alone; the talk goes to stderr.
 - Scripts start from the repo root: `cd "$(dirname "$0")/.." || exit 1`, or the root `git rev-parse
   --show-toplevel` prints.
